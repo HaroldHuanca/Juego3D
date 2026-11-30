@@ -21,7 +21,7 @@ El Animator tiene `Reposo` (`relax`), `Recoger` (`grab.R`) y `Empujar` (`push.R`
 
 Para usar guantes, cambia el material del SkinnedMeshRenderer del rig a `arms_gloves_01.mat`. Las texturas usan filtro Point y materiales URP Lit.
 
-Los brazos se renderizan con una cámara Overlay URP en la capa `BrazosFPS`, con profundidad limpia y sin sombras. El escenario excluye esa capa. El rig sigue a la cámara en LateUpdate y conserva sus proporciones pese a la escala no uniforme de la cápsula original. Ajusta la posición local de `Rig de brazos` bajo `BrazosFPS` para cambiar el encuadre.
+Los brazos usan una cámara Overlay URP con profundidad limpia. Su renderer `Brazos_Renderer` dibuja la capa `BrazosFPS`. La cámara incluye el escenario en el cálculo de sombras para que el techo y los árboles puedan tapar la luz que llega a las manos. El rig sigue a la cámara en LateUpdate y conserva sus proporciones pese a la escala no uniforme de la cápsula original. Ajusta la posición local de `Rig de brazos` bajo `BrazosFPS` para cambiar el encuadre.
 
 ## Volver a configurar
 

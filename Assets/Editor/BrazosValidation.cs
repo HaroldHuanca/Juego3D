@@ -54,7 +54,16 @@ public static class BrazosValidation
                 var cam = interaction.GetComponent<Camera>();
                 var stack = cam.GetUniversalAdditionalCameraData().cameraStack;
                 Check(stack.Count == 1 && stack[0] != null, "Una cámara Overlay en URP");
-                Check((cam.cullingMask & stack[0].cullingMask) == 0, "Capas de brazos separadas del escenario");
+                int capaBrazos = LayerMask.GetMask("BrazosFPS");
+                var overlay = stack[0].GetUniversalAdditionalCameraData();
+                var pipeline = UniversalRenderPipeline.asset;
+                var renderer = pipeline.rendererDataList[BrazosSetup.RendererBrazos] as UniversalRendererData;
+                Check(renderer != null && renderer.opaqueLayerMask == capaBrazos &&
+                    renderer.prepassLayerMask == capaBrazos && renderer.transparentLayerMask == capaBrazos &&
+                    overlay.scriptableRenderer == pipeline.GetRenderer(BrazosSetup.RendererBrazos), "El overlay dibuja solo los brazos");
+                Check((cam.cullingMask & capaBrazos) == 0 && (stack[0].cullingMask & capaBrazos) == capaBrazos &&
+                    (stack[0].cullingMask & cam.cullingMask) == cam.cullingMask && overlay.renderShadows,
+                    "El escenario proyecta sombras sobre los brazos");
                 Check(!interaction.brazos.animador.applyRootMotion, "Animación sin mover al jugador");
                 foreach (var r in interaction.brazos.GetComponentsInChildren<Renderer>())
                     Debug.Log("BRAZOS_BOUNDS: " + r.bounds + " camera=" + cam.transform.position);

@@ -11,6 +11,8 @@ public static class BrazosSetup
 {
     public const string Carpeta = "Assets/Art/FirstPersonArms";
     public const string Modelo = Carpeta + "/arms_rig.fbx";
+    // Segundo renderer de los perfiles URP del proyecto. Dibuja únicamente BrazosFPS.
+    public const int RendererBrazos = 1;
 
     [MenuItem("Juego de terror/Configurar brazos en escena actual")]
     public static void ConfigurarActual()
@@ -119,7 +121,8 @@ public static class BrazosSetup
         {
             renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(Carpeta + "/arms_01.mat");
             renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
+            renderer.receiveShadows = true;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
             if (renderer is SkinnedMeshRenderer skinned) skinned.updateWhenOffscreen = true;
         }
         var animator = rig.GetComponent<Animator>();
@@ -145,8 +148,10 @@ public static class BrazosSetup
         var cameraObject = new GameObject("Camara de brazos", typeof(Camera));
         cameraObject.transform.SetParent(mirada.transform, false);
         var overlay = cameraObject.GetComponent<Camera>();
-        overlay.cullingMask = 1 << layer;
-        overlay.nearClipPlane = 0.01f; overlay.farClipPlane = 5f;
+        // El escenario participa en el cálculo de sombras. El renderer filtra qué se dibuja.
+        overlay.cullingMask = principal.cullingMask | (1 << layer);
+        overlay.nearClipPlane = 0.01f;
+        overlay.farClipPlane = Mathf.Min(principal.farClipPlane, 50f);
         overlay.fieldOfView = principal.fieldOfView;
         overlay.allowHDR = principal.allowHDR;
         // Forma parte del mismo grupo para que reinstalar no deje cámaras duplicadas.
@@ -158,7 +163,8 @@ public static class BrazosSetup
         var overlaySettings = new SerializedObject(overlayData);
         overlaySettings.FindProperty("m_ClearDepth").boolValue = true;
         overlaySettings.ApplyModifiedPropertiesWithoutUndo();
-        overlayData.renderShadows = false;
+        overlayData.SetRenderer(RendererBrazos);
+        overlayData.renderShadows = true;
         var baseData = principal.GetUniversalAdditionalCameraData();
         baseData.cameraStack.RemoveAll(c => c == null);
         baseData.cameraStack.Add(overlay);
