@@ -38,7 +38,7 @@ public class IluminacionSegunCielo : MonoBehaviour
     private static void MostrarEnInspector()
     {
         Light luna = RenderSettings.sun;
-        if (luna == null || luna.gameObject.scene.path != "Assets/Scenes/SampleScene.unity") return;
+        if (luna == null || luna.gameObject.scene.path != "Assets/Final/Escenas/TiendaFinal.unity") return;
         if (!luna.TryGetComponent<IluminacionSegunCielo>(out _))
             UnityEditor.Undo.AddComponent<IluminacionSegunCielo>(luna.gameObject);
         UnityEditor.Selection.activeGameObject = luna.gameObject;

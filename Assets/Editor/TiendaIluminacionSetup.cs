@@ -11,8 +11,8 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class TiendaIluminacionSetup
 {
-    private const string ScenePath = "Assets/Scenes/SampleScene.unity";
-    private const string SettingsPath = "Assets/Settings/TiendaGI.lighting";
+    private const string ScenePath = "Assets/Final/Escenas/TiendaFinal.unity";
+    private const string SettingsPath = "Assets/Final/Escenas/TiendaFinal/TiendaGI.lighting";
     private const string ModelPath = "Assets/6twelve/Models/6twelve.fbx";
     private const string ProbeName = "Probes GI tienda";
     private const string PendingKey = "TiendaGI.BakePending";
@@ -57,7 +57,7 @@ public static class TiendaIluminacionSetup
         if (Lightmapping.isRunning) return;
         if (SceneManager.GetActiveScene().path != ScenePath)
         {
-            Status("ESPERANDO: abrir Assets/Scenes/SampleScene.unity.");
+            Status("ESPERANDO: abrir Assets/Final/Escenas/TiendaFinal.unity.");
             return;
         }
         if (useSavedScene && (SceneManager.sceneCount != 1 || SceneManager.GetActiveScene().isDirty))
@@ -167,9 +167,9 @@ public static class TiendaIluminacionSetup
         if (EditorApplication.isPlayingOrWillChangePlaymode || Lightmapping.isRunning)
             throw new InvalidOperationException("Preparar la iluminacion fuera de Play y sin otro horneado activo.");
         if (scene.path != ScenePath)
-            throw new InvalidOperationException("Abrir SampleScene antes de preparar la tienda.");
+            throw new InvalidOperationException("Abrir TiendaFinal antes de preparar la tienda.");
         if (SceneManager.sceneCount != 1)
-            throw new InvalidOperationException("Mantener solo SampleScene abierta para no hornear escenas aditivas por accidente.");
+            throw new InvalidOperationException("Mantener solo TiendaFinal abierta para no hornear escenas aditivas por accidente.");
         var lights = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Light>(true))
             .Where(l => l.name.StartsWith("LuzTienda", StringComparison.Ordinal)).ToArray();
         if (lights.Length == 0) throw new InvalidOperationException("No se encontraron las luces LuzTienda.");
@@ -318,7 +318,7 @@ public static class TiendaIluminacionSetup
         var scene = SceneManager.GetSceneByPath(ScenePath);
         if (!scene.IsValid() || !scene.isLoaded)
         {
-            Status("ERROR: SampleScene no esta cargada para verificar el resultado.");
+            Status("ERROR: TiendaFinal no esta cargada para verificar el resultado.");
             return;
         }
         int surfaces = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshRenderer>(true))

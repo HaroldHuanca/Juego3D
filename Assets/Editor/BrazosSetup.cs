@@ -25,7 +25,7 @@ public static class BrazosSetup
     public static void Run()
     {
         PrepararAssets();
-        EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+        EditorSceneManager.OpenScene("Assets/Final/Escenas/TiendaFinal.unity");
         Instalar();
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         AssetDatabase.SaveAssets();

@@ -28,7 +28,7 @@ public static class BrazosValidation
 
     public static void Run()
     {
-        EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+        EditorSceneManager.OpenScene("Assets/Final/Escenas/TiendaFinal.unity");
         SessionState.SetInt(Key, 1);
         EditorApplication.EnterPlaymode();
     }

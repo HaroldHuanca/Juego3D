@@ -1,10 +1,10 @@
 # Brazos en primera persona
 
-La escena `Assets/Scenes/SampleScene.unity` usa el rig PSX First Person Arms de Drillimpact. El modelo y las dos texturas están en `Assets/Art/FirstPersonArms`. La procedencia y licencia CC0 están en `ORIGEN.md`.
+La escena `Assets/Final/Escenas/TiendaFinal.unity` usa el rig PSX First Person Arms de Drillimpact. El modelo y las dos texturas están en `Assets/Art/FirstPersonArms`. La procedencia y licencia CC0 están en `ORIGEN.md`.
 
 ## Uso
 
-- Abre SampleScene y entra en Play Mode: solo se muestran los brazos del jugador.
+- Abre TiendaFinal y entra en Play Mode: solo se muestran los brazos del jugador.
 - Mira un objeto con `ObjetoRecogible` y pulsa **E**. Se reproduce `grab.R`; el objeto se desactiva cuando llega el momento de contacto, siempre que continúe delante del jugador y a menos de 1,8 metros.
 - Mira una puerta física con `Rigidbody` dinámico y `HingeJoint`, y pulsa **E** para empujar con `push.R`. Caminar contra las puertas también activa el gesto y conserva el empuje físico anterior.
 - Mientras se ejecuta una animación no se inicia otra interacción.
