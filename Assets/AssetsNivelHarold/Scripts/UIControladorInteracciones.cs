@@ -19,28 +19,25 @@ public class UIControladorInteracciones : MonoBehaviour
             return;
         }
 
-        recolector.ObjetoDetectadoCambiado += ActualizarIndicador;
+        recolector.IndicadorCambiado += ActualizarIndicador;
 
         ActualizarIndicador(null);
     }
 
-    void ActualizarIndicador(ObjetoInteractuable objeto)
+    void ActualizarIndicador(string mensaje)
     {
-        bool mostrar = objeto != null;
+        bool mostrar = mensaje != null;
 
         if (panelInteraccion != null)
             panelInteraccion.SetActive(mostrar);
 
         if (mostrar && textoInteraccion != null)
-        {
-            textoInteraccion.text =
-                "E  ·  Recoger " + objeto.NombreObjeto;
-        }
+            textoInteraccion.text = mensaje;
     }
 
     void OnDestroy()
     {
         if (recolector != null)
-            recolector.ObjetoDetectadoCambiado -= ActualizarIndicador;
+            recolector.IndicadorCambiado -= ActualizarIndicador;
     }
 }

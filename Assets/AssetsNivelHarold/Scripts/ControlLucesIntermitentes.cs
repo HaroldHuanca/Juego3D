@@ -24,12 +24,12 @@ public class ControlLucesIntermitentes : MonoBehaviour
     private bool[] estados;
     private bool parpadeoActivo;
 
-    void Start()
+    private void Awake()
     {
         ApagarTodas();
     }
 
-    void Update()
+    private void Update()
     {
         if (!parpadeoActivo || luces == null)
             return;
@@ -67,7 +67,7 @@ public class ControlLucesIntermitentes : MonoBehaviour
         }
     }
 
-    void ApagarTodas()
+    private void ApagarTodas()
     {
         if (luces == null)
             return;
@@ -79,14 +79,22 @@ public class ControlLucesIntermitentes : MonoBehaviour
         }
     }
 
+    public bool ContieneLuz(Light luz) => luces != null && System.Array.Exists(luces, asignada => asignada == luz);
+
     public void IniciarParpadeo()
     {
-        if (luces == null)
+        if (luces == null || luces.Length == 0)
+        {
+            Debug.LogWarning("No hay luces asignadas para el parpadeo.", this);
             return;
+        }
+
+        enabled = true;
 
         temporizadores = new float[luces.Length];
         estados = new bool[luces.Length];
 
+        int lucesActivas = 0;
         for (int i = 0; i < luces.Length; i++)
         {
             if (luces[i] == null)
@@ -95,6 +103,8 @@ public class ControlLucesIntermitentes : MonoBehaviour
             // Todas comienzan encendidas.
             estados[i] = true;
             luces[i].enabled = true;
+            if (luces[i].isActiveAndEnabled)
+                lucesActivas++;
 
             // Cada luz recibe su propio tiempo aleatorio.
             temporizadores[i] = Random.Range(
@@ -105,7 +115,10 @@ public class ControlLucesIntermitentes : MonoBehaviour
 
         parpadeoActivo = true;
 
-        Debug.Log("Parpadeo aleatorio iniciado.");
+        if (lucesActivas == 0)
+            Debug.LogWarning("El parpadeo se inició sin luces activas en la jerarquía.", this);
+        else
+            Debug.Log($"Parpadeo iniciado con {lucesActivas} de {luces.Length} focos activos.", this);
     }
 
     public void DetenerParpadeo()

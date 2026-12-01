@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 namespace Tienda.SistemaVentas
 {
@@ -11,6 +12,8 @@ namespace Tienda.SistemaVentas
     /// </summary>
     public class HUDTienda : MonoBehaviour
     {
+        private const string EscenaHarold = "Assets/Scenes/NIvelHarold.unity";
+
         public static HUDTienda Instance { get; private set; }
 
         [Header("Configuración Visual")]
@@ -33,8 +36,8 @@ namespace Tienda.SistemaVentas
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoInicializar()
         {
-            // No auto-crear en el menú ni en Mundo 1 (usa HUDTareasMundo1)
-            if (FindAnyObjectByType<MenuInicio>() != null || FindAnyObjectByType<Mundo1.DirectorTurno>() != null)
+            if (SceneManager.GetActiveScene().path == EscenaHarold ||
+                FindAnyObjectByType<MenuInicio>() != null || FindAnyObjectByType<Mundo1.DirectorTurno>() != null)
                 return;
 
             if (Instance == null && FindAnyObjectByType<HUDTienda>() == null)
@@ -55,6 +58,8 @@ namespace Tienda.SistemaVentas
 
             fuenteUI = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             ConstruirHUDProcedural();
+            SceneManager.activeSceneChanged += AlCambiarEscena;
+            ActualizarVisibilidad(SceneManager.GetActiveScene());
         }
 
         private void Start()
@@ -67,8 +72,19 @@ namespace Tienda.SistemaVentas
             }
         }
 
+        private void AlCambiarEscena(Scene anterior, Scene actual)
+        {
+            ActualizarVisibilidad(actual);
+        }
+
+        private void ActualizarVisibilidad(Scene escena)
+        {
+            canvas.enabled = escena.path != EscenaHarold;
+        }
+
         private void OnDestroy()
         {
+            SceneManager.activeSceneChanged -= AlCambiarEscena;
             if (TiendaManager.Instance != null)
             {
                 TiendaManager.Instance.OnDineroCajaModificado -= ActualizarDineroCaja;

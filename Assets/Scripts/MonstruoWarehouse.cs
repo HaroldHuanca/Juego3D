@@ -45,6 +45,35 @@ public class MonstruoWarehouse : MonoBehaviour
     [SerializeField] private Estado estado;
     public Estado EstadoActual => estado;
 
+    public bool PersigueA(Transform objetivo) =>
+        isActiveAndEnabled && jugador == objetivo && estado == Estado.Persiguiendo && !enSecuenciaCaptura;
+
+    private bool modoHarold;
+    private System.Action resultadoCapturaHarold;
+    private bool restaurarMovimiento;
+    private bool restaurarCamara;
+    private JugadorRecolectorHarold recolectorHarold;
+    private bool restaurarRecolectorHarold;
+
+    public bool EnCaptura => enSecuenciaCaptura;
+
+    public void ConfigurarSustoHarold(Transform objetivo, Animator modelo, AudioClip audio)
+    {
+        modoHarold = true;
+        jugador = objetivo;
+        animador = modelo;
+        sonidoJumpscare = audio;
+    }
+
+    public void AtacarHarold(System.Action resultado)
+    {
+        if (!modoHarold || enSecuenciaCaptura || agente == null || !agente.isOnNavMesh)
+            return;
+
+        resultadoCapturaHarold = resultado;
+        StartCoroutine(RutinaCapturaYSusto());
+    }
+
     private NavMeshAgent agente;
     private NavMeshDataInstance instancia;
     private Vector3 hogar;
@@ -53,6 +82,7 @@ public class MonstruoWarehouse : MonoBehaviour
     private NavMeshPath ruta;
 
     private PlayerMovement playerMovement;
+    private EsconditeHarold esconditeJugador;
     private JugadorRecolector jugadorRecolector;
     private Camara camaraScript;
     private Camera camaraPrincipal;
@@ -68,14 +98,17 @@ public class MonstruoWarehouse : MonoBehaviour
     {
         ruta = new NavMeshPath();
         agente = GetComponent<NavMeshAgent>();
-        if (zona == null || navegacion == null) { Debug.LogError("Falta configurar el almacén del monstruo.", this); enabled = false; return; }
-        instancia = NavMesh.AddNavMeshData(navegacion);
-        agente.enabled = true;
-        hogar = transform.position;
-        if (!NavMesh.SamplePosition(hogar, out var inicio, 4f, Filtro) || !Dentro(inicio.position, agente.radius))
-        { Debug.LogError("El monstruo no tiene un punto inicial transitable dentro del almacén.", this); enabled = false; return; }
-        agente.Warp(inicio.position);
-        hogar = ultimaPosicionSegura = inicio.position;
+        if (!modoHarold)
+        {
+            if (zona == null || navegacion == null) { Debug.LogError("Falta configurar el almacén del monstruo.", this); enabled = false; return; }
+            instancia = NavMesh.AddNavMeshData(navegacion);
+            agente.enabled = true;
+            hogar = transform.position;
+            if (!NavMesh.SamplePosition(hogar, out var inicio, 4f, Filtro) || !Dentro(inicio.position, agente.radius))
+            { Debug.LogError("El monstruo no tiene un punto inicial transitable dentro del almacén.", this); enabled = false; return; }
+            agente.Warp(inicio.position);
+            hogar = ultimaPosicionSegura = inicio.position;
+        }
 
         if (jugador == null)
         {
@@ -85,7 +118,9 @@ public class MonstruoWarehouse : MonoBehaviour
         if (jugador != null)
         {
             playerMovement = jugador.GetComponent<PlayerMovement>();
+            esconditeJugador = jugador.GetComponent<EsconditeHarold>();
             jugadorRecolector = jugador.GetComponent<JugadorRecolector>();
+            if (modoHarold) recolectorHarold = jugador.GetComponent<JugadorRecolectorHarold>();
             camaraScript = jugador.GetComponentInChildren<Camara>(true);
             camaraPrincipal = jugador.GetComponentInChildren<Camera>(true);
         }
@@ -168,7 +203,7 @@ public class MonstruoWarehouse : MonoBehaviour
 
     private void Update()
     {
-        if (enSecuenciaCaptura) return;
+        if (modoHarold || enSecuenciaCaptura) return;
         if (agente == null || !agente.isOnNavMesh) return;
 
         if (!Dentro(transform.position, agente.radius * .5f))
@@ -179,7 +214,7 @@ public class MonstruoWarehouse : MonoBehaviour
         }
         else ultimaPosicionSegura = transform.position;
 
-        bool jugadorDentro = jugador != null && Dentro(jugador.position);
+        bool jugadorDentro = jugador != null && (esconditeJugador == null || !esconditeJugador.Oculto) && Dentro(jugador.position);
         float distancia = jugadorDentro ? Vector3.Distance(transform.position, jugador.position) : float.PositiveInfinity;
 
         if (jugadorDentro && distancia <= distanciaCaptura)
@@ -268,6 +303,12 @@ public class MonstruoWarehouse : MonoBehaviour
     private IEnumerator RutinaCapturaYSusto()
     {
         enSecuenciaCaptura = true;
+        Vector3 origenHarold = transform.position;
+        Quaternion rotacionHarold = transform.rotation;
+        restaurarMovimiento = playerMovement != null && playerMovement.enabled;
+        restaurarCamara = camaraScript != null && camaraScript.enabled;
+        restaurarRecolectorHarold = recolectorHarold != null && recolectorHarold.enabled;
+        if (recolectorHarold != null) recolectorHarold.enabled = false;
 
         if (RetroCameraOverlay.Instance != null)
         {
@@ -357,6 +398,21 @@ public class MonstruoWarehouse : MonoBehaviour
         yield return StartCoroutine(FundirOverlayOscuro(0.80f, 1f, 0.22f));
         if (luzSustoRostro != null) luzSustoRostro.enabled = false;
         if (animador != null) animador.speed = 0f;
+
+        if (modoHarold)
+        {
+            transform.SetPositionAndRotation(origenHarold, rotacionHarold);
+            agente.enabled = true;
+            if (agente.Warp(origenHarold))
+                agente.isStopped = false;
+            resultadoCapturaHarold?.Invoke();
+            resultadoCapturaHarold = null;
+
+            yield return StartCoroutine(FundirOverlayOscuro(1f, 0f, 0.55f));
+            RestaurarControlHarold();
+            enSecuenciaCaptura = false;
+            yield break;
+        }
 
         // 4. Devolver jugador a la tienda (Punto_JugadorFrenteGerente) y monstruo a su hogar
         if (puntoRetornoTienda != null && jugador != null)
@@ -456,8 +512,16 @@ public class MonstruoWarehouse : MonoBehaviour
         overlayOscuroCaptura.alpha = hasta;
     }
 
+    private void RestaurarControlHarold()
+    {
+        if (camaraScript != null) camaraScript.enabled = restaurarCamara;
+        if (recolectorHarold != null) recolectorHarold.enabled = restaurarRecolectorHarold;
+        if (playerMovement != null) playerMovement.enabled = restaurarMovimiento;
+    }
+
     private void OnDestroy()
     {
+        if (modoHarold && enSecuenciaCaptura) RestaurarControlHarold();
         if (instancia.valid) instancia.Remove();
         if (overlayOscuroCaptura != null) Destroy(overlayOscuroCaptura.transform.root.gameObject);
         if (luzSustoRostro != null) Destroy(luzSustoRostro.gameObject);

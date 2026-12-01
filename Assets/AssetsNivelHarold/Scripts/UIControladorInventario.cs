@@ -32,14 +32,15 @@ public class UIControladorInventario : MonoBehaviour
             Destroy(hijo.gameObject);
         }
 
-        foreach (EntradaInventario objeto in inventario.Objetos)
+        for (int indice = 0; indice < inventario.Objetos.Count; indice++)
         {
             ElementoInventarioUI elemento = Instantiate(
                 prefabObjeto,
                 contenedorObjetos
             );
 
-            elemento.Configurar(objeto);
+            elemento.Configurar(inventario.Objetos[indice], indice);
+            elemento.gameObject.SetActive(true);
         }
     }
 

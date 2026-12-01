@@ -25,6 +25,8 @@ public class ControladorEquipamiento : MonoBehaviour
 
     public EntradaInventario ObjetoEquipado => objetoEquipado;
 
+    public bool ConsumirEquipado() => inventario != null && inventario.QuitarCantidad(objetoEquipado, 1);
+
     void Awake()
     {
         if (inventario == null)
@@ -93,9 +95,9 @@ public class ControladorEquipamiento : MonoBehaviour
         Equipar(entrada);
     }
 
-    void Equipar(EntradaInventario entrada)
+    public void Equipar(EntradaInventario entrada)
     {
-        if (entrada == null || entrada.definicion == null)
+        if (entrada == null || entrada.definicion == null || inventario == null || !inventario.Contiene(entrada))
             return;
 
         objetoEquipado = entrada;

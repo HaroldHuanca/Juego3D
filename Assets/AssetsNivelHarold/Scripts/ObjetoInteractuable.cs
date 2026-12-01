@@ -34,6 +34,12 @@ public class ObjetoInteractuable : MonoBehaviour
 
     public bool Recolectable => recolectable;
 
+    public void AsignarDefinicionSiFalta(DefinicionObjeto valor)
+    {
+        if (definicion == null || string.IsNullOrWhiteSpace(definicion.IdObjeto))
+            definicion = valor;
+    }
+
     public void Recoger()
     {
         if (!recolectable)

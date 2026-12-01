@@ -43,6 +43,10 @@ public class Camara : MonoBehaviour
     private bool controlManualPausado = false;
     private Camera camaraComponente;
     private Coroutine rutinaFov;
+    private float alturaEscondite;
+
+    public void EstablecerAlturaEscondite(float offset) => alturaEscondite = offset;
+
     public float FasePasos { get; private set; }
     public float IntensidadPasos { get; private set; }
     public float MezclaEsprint { get; private set; }
@@ -142,7 +146,7 @@ public class Camara : MonoBehaviour
             offsetTemblorRot = new Vector3(rx, ry, rz) * (amplitudTemblorRot * intensidadTemblorActual);
         }
 
-        transform.localPosition = posicionReposo + desplazamientoBalanceo + offsetTemblorPos;
+        transform.localPosition = posicionReposo + Vector3.up * alturaEscondite + desplazamientoBalanceo + offsetTemblorPos;
         transform.localRotation = Quaternion.Euler(RotacionVertical, 0f, 0f) * Quaternion.Euler(rotacionBalanceo + offsetTemblorRot);
     }
 

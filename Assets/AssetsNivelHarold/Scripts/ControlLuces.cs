@@ -8,6 +8,8 @@ public class ControlLuces : MonoBehaviour
     [Header("Materiales de luces normales")]
     public Material lucesnormales;
 
+    [SerializeField] private ControlLucesIntermitentes intermitentes;
+
     [Header("Iluminación general")]
     public Volume volumenGlobal;
 
@@ -17,22 +19,21 @@ public class ControlLuces : MonoBehaviour
     [Range(0f, 1f)]
     public float ambienteApagado = 0.5f;
 
-    private Color emisionOriginal;
+    private static readonly int Emision = Shader.PropertyToID("_EmissionColor");
     private Color ambienteOriginal;
     private ColorAdjustments ajustesColor;
     private float exposicionOriginal;
 
-    void Start()
+    private bool inicializado;
+
+    private void Inicializar()
     {
+        if (inicializado)
+            return;
+        inicializado = true;
+
         // Guardar valores originales
         ambienteOriginal = RenderSettings.ambientLight;
-
-        if (lucesnormales != null &&
-            lucesnormales.HasProperty("_EmissionColor"))
-        {
-            emisionOriginal =
-                lucesnormales.GetColor("_EmissionColor");
-        }
 
         if (volumenGlobal != null &&
             volumenGlobal.profile.TryGet(
@@ -53,13 +54,10 @@ public class ControlLuces : MonoBehaviour
 
     public void ApagarLuces()
     {
-        if (lucesnormales != null)
-        {
-            lucesnormales.SetColor(
-                "_EmissionColor",
-                Color.black
-            );
-        }
+        Inicializar();
+        AjustarEmision(Color.black);
+        if (intermitentes != null)
+            intermitentes.IniciarParpadeo();
 
         RenderSettings.ambientLight =
             ambienteOriginal * ambienteApagado;
@@ -75,13 +73,10 @@ public class ControlLuces : MonoBehaviour
 
     public void EncenderLuces()
     {
-        if (lucesnormales != null)
-        {
-            lucesnormales.SetColor(
-                "_EmissionColor",
-                emisionOriginal
-            );
-        }
+        Inicializar();
+        AjustarEmision(Color.white);
+        if (intermitentes != null)
+            intermitentes.DetenerParpadeo();
 
         RenderSettings.ambientLight =
             ambienteOriginal;
@@ -93,5 +88,17 @@ public class ControlLuces : MonoBehaviour
         }
 
         Debug.Log("ILUMINACIÓN RESTAURADA.");
+    }
+
+    public bool EsLuzIntermitente(Light luz) =>
+        intermitentes != null && intermitentes.ContieneLuz(luz);
+
+    private void AjustarEmision(Color color)
+    {
+        if (lucesnormales == null || !lucesnormales.HasProperty(Emision))
+            return;
+
+        lucesnormales.EnableKeyword("_EMISSION");
+        lucesnormales.SetColor(Emision, color);
     }
 }

@@ -23,10 +23,12 @@ namespace Mundo1.UI
         public static HUDTareasMundo1 Instance { get; private set; }
 
         #region Inspector: Tareas
-        [Header("--- ELEMENTOS DE TAREAS (Superior Derecho) ---")]
+        [Header("--- ELEMENTOS DE TAREAS ---")]
         [SerializeField] private GameObject panelTareas;
         [SerializeField] private Text textoTituloTareas;
         [SerializeField] private Text textoListaTareas;
+        [SerializeField] private bool tareasALaIzquierda;
+        [SerializeField] private string tituloTareas;
         #endregion
 
         #region Inspector: Cordura Segmentada (10% por barra)
@@ -321,6 +323,12 @@ namespace Mundo1.UI
                 RefrescarTextoTareas();
                 ReproducirSonidoTareaCompletada();
             }
+        }
+
+        public void QuitarTarea(string id)
+        {
+            if (tareasActivas.RemoveAll(tarea => tarea.id == id) > 0)
+                RefrescarTextoTareas();
         }
 
         public void LimpiarTodasLasTareas()
@@ -917,21 +925,21 @@ namespace Mundo1.UI
                 }
             }
 
-            // 2. Panel de Tareas -> SUPERIOR DERECHA
+            // 2. Panel de tareas
             if (panelTareas != null)
             {
                 RectTransform rtTar = panelTareas.GetComponent<RectTransform>();
                 if (rtTar != null)
                 {
-                    rtTar.anchorMin = new Vector2(1f, 1f);
-                    rtTar.anchorMax = new Vector2(1f, 1f);
-                    rtTar.pivot = new Vector2(1f, 1f);
+                    Vector2 esquinaTareas = new Vector2(tareasALaIzquierda ? 0f : 1f, 1f);
+                    rtTar.anchorMin = rtTar.anchorMax = rtTar.pivot = esquinaTareas;
                     rtTar.anchoredPosition = posicionPanelTareas;
                     rtTar.sizeDelta = tamanoPanelTareas;
                 }
 
                 if (textoTituloTareas != null)
                 {
+                    if (!string.IsNullOrWhiteSpace(tituloTareas)) textoTituloTareas.text = tituloTareas;
                     textoTituloTareas.fontSize = tamanoFuenteTituloTareas;
                     textoTituloTareas.fontStyle = FontStyle.Bold;
                     AgregarSombra(textoTituloTareas, new Vector2(1.5f, -1.5f));
@@ -995,16 +1003,17 @@ namespace Mundo1.UI
 
         private void ConstruirUIProcedural()
         {
-            GameObject canvasObj = GameObject.Find("Canvas_Mundo1");
-            Canvas canvas = null;
-            if (canvasObj != null)
+            Canvas canvas = GetComponentInParent<Canvas>();
+            if (canvas == null)
             {
-                canvas = canvasObj.GetComponent<Canvas>();
+                GameObject canvasExistente = GameObject.Find("Canvas_Mundo1");
+                if (canvasExistente != null)
+                    canvas = canvasExistente.GetComponent<Canvas>();
             }
 
             if (canvas == null)
             {
-                canvasObj = new GameObject("Canvas_Mundo1", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                GameObject canvasObj = new GameObject("Canvas_Mundo1", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
                 canvas = canvasObj.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = 150;
@@ -1040,6 +1049,7 @@ namespace Mundo1.UI
                     rt.sizeDelta = tamanoPanelTareas;
 
                     Image img = pTareas.GetComponent<Image>();
+                    img.raycastTarget = false;
                     img.color = new Color(0.04f, 0.07f, 0.05f, 0.88f);
 
                     // Título
@@ -1058,7 +1068,7 @@ namespace Mundo1.UI
                     textoTituloTareas.fontStyle = FontStyle.Bold;
                     textoTituloTareas.alignment = TextAnchor.MiddleLeft;
                     textoTituloTareas.color = new Color(0.35f, 1f, 0.55f);
-                    textoTituloTareas.text = "✦ TURNO NOCTURNO: TAREAS";
+                    textoTituloTareas.text = string.IsNullOrWhiteSpace(tituloTareas) ? "✦ TURNO NOCTURNO: TAREAS" : tituloTareas;
                     AgregarSombra(textoTituloTareas, new Vector2(1.5f, -1.5f));
 
                     // Lista de tareas
@@ -1107,6 +1117,7 @@ namespace Mundo1.UI
             rtCordura.sizeDelta = tamanoPanelCordura;
 
             Image imgCardCord = panelCordura.GetComponent<Image>();
+            imgCardCord.raycastTarget = false;
             imgCardCord.color = new Color(0.04f, 0.06f, 0.08f, 0.90f);
 
             // Texto Porcentaje Cordura
@@ -1189,6 +1200,7 @@ namespace Mundo1.UI
                     rtSub.sizeDelta = tamanoPanelSubtitulos;
 
                     Image imgSub = pSub.GetComponent<Image>();
+                    imgSub.raycastTarget = false;
                     imgSub.color = new Color(0.02f, 0.02f, 0.02f, 0.92f);
 
                     GameObject goTxtS = new GameObject("Texto_Subtitulo", typeof(RectTransform), typeof(Text));

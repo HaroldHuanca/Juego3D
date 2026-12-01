@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IDCard
   m_EditorClassIdentifier: Assembly-CSharp::DefinicionObjeto
   idObjeto: ID_card
-  nombreObjeto: ID Card
+  nombreObjeto: IdBoss
   descripcion: ID Card
   icono: {fileID: 21300000, guid: 6b2d54fc384e9bb4a8b2c0aa2c4fe2eb, type: 3}
   prefabVisual: {fileID: 8157978570598631189, guid: 69cdec1611e73f8428620efa69db6fde, type: 3}

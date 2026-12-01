@@ -253,6 +253,8 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    public void ReiniciarVelocidadVertical() => velocidadVertical = Vector3.zero;
+
     public void RestaurarEstaminaCompleta()
     {
         estaminaActual = estaminaMaxima;

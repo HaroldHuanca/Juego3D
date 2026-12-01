@@ -10,7 +10,7 @@ public class ElementoInventarioUI : MonoBehaviour
     [SerializeField] private TMP_Text textoNombre;
     [SerializeField] private TMP_Text textoCantidad;
 
-    public void Configurar(EntradaInventario objeto)
+    public void Configurar(EntradaInventario objeto, int indice)
     {
         if (imagenIcono != null)
         {
@@ -19,7 +19,9 @@ public class ElementoInventarioUI : MonoBehaviour
         }
 
         if (textoNombre != null)
-            textoNombre.text = objeto.nombre;
+            textoNombre.text = indice < 9
+                ? $"<color=#59FF8C>{indice + 1}</color>  {objeto.nombre}"
+                : objeto.nombre;
 
         if (textoCantidad != null)
         {

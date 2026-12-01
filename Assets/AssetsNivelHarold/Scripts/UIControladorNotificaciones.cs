@@ -27,7 +27,7 @@ public class UIControladorNotificaciones : MonoBehaviour
         }
     }
 
-    public void Mostrar(string mensaje, Sprite icono = null)
+    public void Mostrar(string mensaje, Sprite icono = null, float? tiempoVisible = null)
     {
         if (grupo == null || textoNotificacion == null)
             return;
@@ -43,14 +43,14 @@ public class UIControladorNotificaciones : MonoBehaviour
             iconoNotificacion.enabled = icono != null;
         }
 
-        rutinaActual = StartCoroutine(MostrarRutina());
+        rutinaActual = StartCoroutine(MostrarRutina(tiempoVisible ?? duracion));
     }
 
-    IEnumerator MostrarRutina()
+    IEnumerator MostrarRutina(float tiempoVisible)
     {
-        yield return CambiarAlpha(0.1f);
+        yield return CambiarAlpha(1f);
 
-        yield return new WaitForSecondsRealtime(duracion);
+        yield return new WaitForSecondsRealtime(tiempoVisible);
 
         yield return CambiarAlpha(0f);
 

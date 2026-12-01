@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: ToolBox
   m_EditorClassIdentifier: Assembly-CSharp::DefinicionObjeto
   idObjeto: ToolBox
-  nombreObjeto: Toolb Box
-  descripcion: Tool Box
+  nombreObjeto: Caja de herramientas
+  descripcion: Caja de herramientas
   icono: {fileID: 21300000, guid: 37cf32721e276a7649357524255e4c9b, type: 3}
   prefabVisual: {fileID: 7188395337688111634, guid: b6493a449e3d027d1a99ab401986f434, type: 3}
   acumulable: 0

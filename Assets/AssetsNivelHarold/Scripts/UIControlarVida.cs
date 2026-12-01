@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class UIControladorVida : MonoBehaviour
+public class UIControlarVida : MonoBehaviour
 {
     [Header("Referencia")]
     [SerializeField] private VidaJugador vidaJugador;

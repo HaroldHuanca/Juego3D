@@ -100,6 +100,7 @@ public class RetroCameraOverlay : MonoBehaviour
 
     [SerializeField] private bool mostrarVisorCentral = true;
     [SerializeField] private bool mostrarEsquinas = true;
+    [SerializeField] private Vector2 posicionRec = new Vector2(40f, -125f);
 
     [SerializeField] private Color colorTextos = new Color(0.95f, 0.95f, 0.95f, 1f);
     [SerializeField] private Color colorRec = new Color(0.95f, 0.12f, 0.12f, 1f);
@@ -1082,7 +1083,7 @@ public class RetroCameraOverlay : MonoBehaviour
         contRec.transform.SetParent(rectContenedor4x3, false);
         RectTransform rtContRec = contRec.AddComponent<RectTransform>();
         rtContRec.anchorMin = rtContRec.anchorMax = rtContRec.pivot = new Vector2(0f, 1f);
-        rtContRec.anchoredPosition = new Vector2(40f, -125f);
+        rtContRec.anchoredPosition = posicionRec;
         rtContRec.sizeDelta = new Vector2(300f, 65f);
 
         // Punto rojo REC (más estilizado)
@@ -1133,7 +1134,7 @@ public class RetroCameraOverlay : MonoBehaviour
         {
             var rt = contRec.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
-            rt.anchoredPosition = new Vector2(40f, -125f);
+            rt.anchoredPosition = posicionRec;
         }
 
         if (textoBateria != null)
