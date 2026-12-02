@@ -157,7 +157,10 @@ public class JugadorRecolectorHarold : MonoBehaviour
             var teclado = Keyboard.current;
             if (!correoAbierto.EstaCerca(transform.position, AlcanceCorreo) ||
                 (teclado != null && (teclado.eKey.wasPressedThisFrame || teclado.escapeKey.wasPressedThisFrame)))
+            {
                 correoAbierto.CerrarCorreo();
+                correoAbierto.RecordarPista(guion);
+            }
             return;
         }
 
@@ -187,6 +190,8 @@ public class JugadorRecolectorHarold : MonoBehaviour
         {
             EntradaInventario equipada = equipamiento != null ? equipamiento.ObjetoEquipado : null;
             acceso.UsarLector(equipada != null && inventario != null && inventario.Contiene(equipada) ? equipada : null);
+            if (acceso.Abiertas)
+                guion?.ReproducirDialogo(GuionNivelHarold.Momento.AccesoAutorizado);
         }
         else if (correoDetectado != null)
         {

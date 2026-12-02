@@ -146,7 +146,7 @@ public class PersecucionHarold : MonoBehaviour
             return;
         }
 
-        guion.ReproducirDialogo(3);
+        guion.ReproducirDialogo(GuionNivelHarold.Momento.PrimerAcecho);
     }
 
     private void IniciarSegundoAcecho()

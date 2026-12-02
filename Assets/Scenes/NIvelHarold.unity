@@ -82108,29 +82108,50 @@ MonoBehaviour:
   dialogos:
   - nombre: Entrada
     lineas:
-    - texto: "T\xFA: Est\xE1 demasiado oscuro aqu\xED."
-      segundosEnPantalla: 2.5
-    - texto: "T\xFA: Necesito encontrar una linterna."
-      segundosEnPantalla: 3
-  - nombre: Punto de energia
+    - texto: "Tú: Está demasiado oscuro. Voy a buscar una linterna para orientarme."
+      segundosEnPantalla: 3.5
+  - nombre: Punto de energía
     lineas:
-    - texto: "T\xFA: Puedo restablecer la energ\xEDa con una caja de herramientas."
-      segundosEnPantalla: 3
-  - nombre: Energia restablecida
+    - texto: "Tú: Puedo devolverle la luz al edificio. Necesito una caja de herramientas para reparar esta fuente."
+      segundosEnPantalla: 4
+  - nombre: Energía restablecida
     lineas:
-    - texto: "T\xFA: Listo. Volvi\xF3 la luz."
-      segundosEnPantalla: 2.5
-  - nombre: Segundo apagon
+    - texto: "Tú: Volvió la luz. Ahora puedo usar el lector, si encuentro una tarjeta con acceso."
+      segundosEnPantalla: 4
+  - nombre: Segundo apagón
     lineas:
-    - texto: "T\xFA: Se cort\xF3 la luz otra vez. Algo se est\xE1 moviendo por aqu\xED."
-      segundosEnPantalla: 2.3
-    - texto: "T\xFA: Si veo algo extra\xF1o, ser\xE1 mejor esconderme debajo de una
-        mesa."
-      segundosEnPantalla: 3.4
+    - texto: "Tú: Se cortó la luz otra vez. Esos pasos vienen hacia mí. Si se acercan, puedo esconderme bajo una mesa."
+      segundosEnPantalla: 4
+    - texto: "Tú: Me queda la caja de herramientas. Tengo que reparar una de las fuentes que siguen pendientes."
+      segundosEnPantalla: 4
   - nombre: Fin del acecho
     lineas:
-    - texto: "T\xFA: Volvi\xF3 la luz... Ya no oigo esos pasos."
-      segundosEnPantalla: 3
+    - texto: "Tú: Ya no oigo esos pasos. Voy a revisar los correos de las computadoras para encontrar la llave maestra."
+      segundosEnPantalla: 4
+  - nombre: Correo del jefe
+    lineas:
+    - texto: "Tú: El jefe suele dejar su tarjeta en los escritorios. Voy a revisar las oficinas."
+      segundosEnPantalla: 3.5
+  - nombre: Correo de la llave
+    lineas:
+    - texto: "Tú: Hay una copia de la llave maestra. Voy a buscarla y revisar cómo funcionan las salidas de emergencia."
+      segundosEnPantalla: 4
+  - nombre: Protocolo de salida
+    lineas:
+    - texto: "Tú: El informe lo aclara. Con las tres fuentes fuera de servicio, la llave maestra puede abrir una salida."
+      segundosEnPantalla: 4
+  - nombre: Acceso autorizado
+    lineas:
+    - texto: "Tú: La tarjeta del jefe funcionó. Voy a buscar en la siguiente zona alguna pista sobre cómo salir."
+      segundosEnPantalla: 4
+  - nombre: Sabotaje disponible
+    lineas:
+    - texto: "Tú: Ya tengo la llave maestra. Tengo que desactivar las tres fuentes. Las que faltan están marcadas en rojo."
+      segundosEnPantalla: 4.5
+  - nombre: Apagón final
+    lineas:
+    - texto: "Tú: Se oyeron pasos por todos lados. Tengo que equipar la llave maestra y probar una de las salidas cuanto antes."
+      segundosEnPantalla: 4.5
   reproducirPrimerDialogoAlIniciar: 1
 --- !u!1 &2390010006
 GameObject:

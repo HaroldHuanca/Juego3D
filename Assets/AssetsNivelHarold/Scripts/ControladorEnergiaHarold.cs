@@ -124,6 +124,7 @@ public class ControladorEnergiaHarold : MonoBehaviour
                 {
                     sabotajeIniciado = true;
                     hud.EstablecerTarea(TareaCortar, "Desactiva las tres fuentes de energía");
+                    guion.ReproducirDialogo(GuionNivelHarold.Momento.SabotajeDisponible);
                     break;
                 }
             }
@@ -154,6 +155,7 @@ public class ControladorEnergiaHarold : MonoBehaviour
         SegundoAcechoActivo = true;
         energiaRestablecida = false;
         ApagarIluminacion();
+        guion.ReproducirDialogo(GuionNivelHarold.Momento.ApagonFinal);
     }
 
     private void Update()
@@ -201,9 +203,10 @@ public class ControladorEnergiaHarold : MonoBehaviour
         if (!segundoApagon && puntosVisitados.Add(punto))
         {
             if (puntosVisitados.Count == 1)
+            {
                 hud.EstablecerTarea(TareaReparar, "Restablece la energía con la caja de herramientas");
-
-            guion.ReproducirDialogo(1);
+                guion.ReproducirDialogo(GuionNivelHarold.Momento.PuntoDeEnergia);
+            }
         }
 
         EntradaInventario herramienta = BuscarHerramienta();
@@ -269,7 +272,8 @@ public class ControladorEnergiaHarold : MonoBehaviour
         panelReparacion.SetActive(false);
         RestaurarIluminacion();
         hud.MarcarTareaCompletada(TareaReparar);
-        guion.ReproducirDialogo(segundoApagon ? 4 : 2);
+        guion.ReproducirDialogo(segundoApagon ? GuionNivelHarold.Momento.SegundaReparacion :
+            GuionNivelHarold.Momento.PrimeraReparacion);
     }
 
     public void RestaurarAntesDeLasCorredizas()

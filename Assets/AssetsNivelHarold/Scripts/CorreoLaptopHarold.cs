@@ -21,6 +21,7 @@ public class CorreoLaptopHarold : MonoBehaviour
     private GameObject ventanaCorreo;
     private Font fuente;
     private bool esInforme;
+    private bool pistaMostrada;
 
     public string IndicadorLectura => esInforme ? "E  ·  Leer informe" : "E  ·  Leer correo";
 
@@ -114,6 +115,18 @@ public class CorreoLaptopHarold : MonoBehaviour
             return;
 
         ventanaCorreo.SetActive(false);
+    }
+
+    public void RecordarPista(GuionNivelHarold guion)
+    {
+        if (pistaMostrada || guion == null)
+            return;
+
+        pistaMostrada = true;
+        var momento = esInforme ? GuionNivelHarold.Momento.ProtocoloDeSalida :
+            referenciaFrontal != null ? GuionNivelHarold.Momento.CorreoDeLaLlave :
+            GuionNivelHarold.Momento.CorreoDelJefe;
+        guion.ReproducirDialogo(momento);
     }
 
     private void CrearVentanaCorreo()

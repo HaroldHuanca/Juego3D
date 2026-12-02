@@ -6,6 +6,21 @@ using UnityEngine;
 [RequireComponent(typeof(HUDTareasMundo1))]
 public class GuionNivelHarold : MonoBehaviour
 {
+    public enum Momento
+    {
+        Entrada,
+        PuntoDeEnergia,
+        PrimeraReparacion,
+        PrimerAcecho,
+        SegundaReparacion,
+        CorreoDelJefe,
+        CorreoDeLaLlave,
+        ProtocoloDeSalida,
+        AccesoAutorizado,
+        SabotajeDisponible,
+        ApagonFinal
+    }
+
     [Serializable]
     private class Tarea
     {
@@ -58,7 +73,7 @@ public class GuionNivelHarold : MonoBehaviour
         }
 
         if (reproducirPrimerDialogoAlIniciar)
-            ReproducirDialogo(0);
+            ReproducirDialogo(Momento.Entrada);
     }
 
     public void OcultarDialogo()
@@ -74,6 +89,8 @@ public class GuionNivelHarold : MonoBehaviour
         OcultarDialogo();
         hud.MostrarSubtitulo(texto, 3f);
     }
+
+    public void ReproducirDialogo(Momento momento) => ReproducirDialogo((int)momento);
 
     public void ReproducirDialogo(int indice)
     {
