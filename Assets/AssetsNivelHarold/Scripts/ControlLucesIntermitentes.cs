@@ -5,6 +5,8 @@ public class ControlLucesIntermitentes : MonoBehaviour
 {
     [Header("Objetos Light")]
     public Light[] luces;
+    [SerializeField] private AudioClip sonidoParpadeo;
+    private AudioSource[] fuentesParpadeo;
 
     [Header("Tiempo encendida (segundos)")]
     [Min(0.05f)]
@@ -26,6 +28,9 @@ public class ControlLucesIntermitentes : MonoBehaviour
 
     private void Awake()
     {
+        if (sonidoParpadeo == null)
+            sonidoParpadeo = Resources.Load<AudioClip>("AudioHarold/sonido_luz_intermitente");
+
         ApagarTodas();
     }
 
@@ -51,6 +56,7 @@ public class ControlLucesIntermitentes : MonoBehaviour
                 // Elegir cuánto durará el nuevo estado.
                 if (estados[i])
                 {
+                    ReproducirParpadeo(i);
                     temporizadores[i] = Random.Range(
                         minimoEncendida,
                         Mathf.Max(minimoEncendida, maximoEncendida)
@@ -91,6 +97,7 @@ public class ControlLucesIntermitentes : MonoBehaviour
 
         enabled = true;
 
+        PrepararFuentes();
         temporizadores = new float[luces.Length];
         estados = new bool[luces.Length];
 
@@ -104,7 +111,10 @@ public class ControlLucesIntermitentes : MonoBehaviour
             estados[i] = true;
             luces[i].enabled = true;
             if (luces[i].isActiveAndEnabled)
+            {
                 lucesActivas++;
+                ReproducirParpadeo(i);
+            }
 
             // Cada luz recibe su propio tiempo aleatorio.
             temporizadores[i] = Random.Range(
@@ -121,11 +131,55 @@ public class ControlLucesIntermitentes : MonoBehaviour
             Debug.Log($"Parpadeo iniciado con {lucesActivas} de {luces.Length} focos activos.", this);
     }
 
-    public void DetenerParpadeo()
+    private void PrepararFuentes()
+    {
+        if (sonidoParpadeo == null || fuentesParpadeo != null)
+            return;
+
+        fuentesParpadeo = new AudioSource[luces.Length];
+        for (int i = 0; i < luces.Length; i++)
+        {
+            if (luces[i] == null)
+                continue;
+
+            AudioSource fuente = luces[i].gameObject.AddComponent<AudioSource>();
+            fuente.playOnAwake = false;
+            fuente.clip = sonidoParpadeo;
+            fuente.spatialBlend = 1f;
+            fuente.dopplerLevel = 0f;
+            fuente.rolloffMode = AudioRolloffMode.Linear;
+            fuente.minDistance = 2f;
+            fuente.maxDistance = 12f;
+            fuente.volume = 0.45f;
+            fuentesParpadeo[i] = fuente;
+        }
+    }
+
+    private void ReproducirParpadeo(int indice)
+    {
+        if (fuentesParpadeo != null && fuentesParpadeo[indice] != null)
+            fuentesParpadeo[indice].Play();
+    }
+
+    private void OnDisable() => DetenerLucesYSonidos();
+
+    private void DetenerLucesYSonidos()
     {
         parpadeoActivo = false;
-
         ApagarTodas();
+        if (fuentesParpadeo == null)
+            return;
+
+        foreach (AudioSource fuente in fuentesParpadeo)
+        {
+            if (fuente != null)
+                fuente.Stop();
+        }
+    }
+
+    public void DetenerParpadeo()
+    {
+        DetenerLucesYSonidos();
 
         Debug.Log("Parpadeo detenido.");
     }

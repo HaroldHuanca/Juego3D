@@ -12,6 +12,11 @@ public class ControladorAcciones : MonoBehaviour
     [SerializeField] private DefinicionObjeto tarjetaMcLovin;
     [SerializeField] private Texture2D imagenMcLovin;
 
+    [SerializeField] private AudioClip sonidoAdrenalina;
+    [SerializeField] private AudioClip sonidoPan;
+    [SerializeField] private AudioClip sonidoPildoras;
+    private AudioSource audioConsumibles;
+
     private GameObject panelInspeccion;
     private RawImage imagenTarjeta;
     private EntradaInventario tarjetaInspeccionada;
@@ -19,6 +24,9 @@ public class ControladorAcciones : MonoBehaviour
 
     private void Awake()
     {
+        if (sonidoPildoras == null)
+            sonidoPildoras = Resources.Load<AudioClip>("AudioHarold/sonido_tomar_pastilla");
+
         if (equipamiento == null)
             equipamiento = GetComponent<ControladorEquipamiento>();
 
@@ -92,24 +100,49 @@ public class ControladorAcciones : MonoBehaviour
                 {
                     movimiento.Velocidad = Mathf.Max(movimiento.Velocidad, 8f);
                     movimiento.VelocidadEsprint = Mathf.Max(movimiento.VelocidadEsprint, 12f);
+                    ReproducirConsumible(sonidoAdrenalina, 2d);
                 }
                 return true;
             case "BotellaPildoras":
-                CurarConConsumible(50f);
+                if (CurarConConsumible(50f) && sonidoPildoras != null)
+                    ReproducirConsumible(sonidoPildoras, sonidoPildoras.length);
                 return true;
             case "Pan":
-                CurarConConsumible(25f);
+                if (CurarConConsumible(25f))
+                    ReproducirConsumible(sonidoPan, 4d);
                 return true;
             default:
                 return false;
         }
     }
 
-    private void CurarConConsumible(float cantidad)
+    private bool CurarConConsumible(float cantidad)
     {
-        if (equipamiento.TryGetComponent(out VidaJugador vida) &&
-            vida.VidaActual > 0f && vida.VidaActual < vida.VidaMaxima && equipamiento.ConsumirEquipado())
-            vida.Curar(cantidad);
+        if (!equipamiento.TryGetComponent(out VidaJugador vida) ||
+            vida.VidaActual <= 0f || vida.VidaActual >= vida.VidaMaxima || !equipamiento.ConsumirEquipado())
+            return false;
+
+        vida.Curar(cantidad);
+        return true;
+    }
+
+    private void ReproducirConsumible(AudioClip clip, double duracion)
+    {
+        if (clip == null)
+            return;
+
+        if (audioConsumibles == null)
+        {
+            audioConsumibles = gameObject.AddComponent<AudioSource>();
+            audioConsumibles.playOnAwake = false;
+            audioConsumibles.spatialBlend = 0f;
+        }
+
+        audioConsumibles.Stop();
+        audioConsumibles.clip = clip;
+        double inicio = AudioSettings.dspTime + 0.05d;
+        audioConsumibles.PlayScheduled(inicio);
+        audioConsumibles.SetScheduledEndTime(inicio + System.Math.Min(duracion, clip.length));
     }
 
     private void MostrarTarjeta(EntradaInventario entrada, Texture2D textura)
@@ -172,7 +205,12 @@ public class ControladorAcciones : MonoBehaviour
             panelInspeccion.SetActive(false);
     }
 
-    private void OnDisable() => CerrarInspeccion();
+    private void OnDisable()
+    {
+        CerrarInspeccion();
+        if (audioConsumibles != null)
+            audioConsumibles.Stop();
+    }
 
     private void OnDestroy()
     {

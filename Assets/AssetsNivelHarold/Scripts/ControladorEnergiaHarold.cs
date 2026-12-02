@@ -6,6 +6,10 @@ using UnityEngine.UI;
 
 public class ControladorEnergiaHarold : MonoBehaviour
 {
+    [SerializeField] private AudioClip sonidoReparacion;
+    [SerializeField] private AudioClip sonidoInterruptor;
+    private AudioSource audioReparacion;
+
     private const string TareaInicial = "restablecer_energia";
     private const string TareaSegundoApagon = "energia_persecucion";
     private string TareaReparar => segundoApagon ? TareaSegundoApagon : TareaInicial;
@@ -42,6 +46,12 @@ public class ControladorEnergiaHarold : MonoBehaviour
     private GameObject panelReparacion;
     private Text textoReparacion;
     private Slider progreso;
+
+    private void Awake()
+    {
+        if (sonidoInterruptor == null)
+            sonidoInterruptor = Resources.Load<AudioClip>("AudioHarold/sonido_apagar_switch");
+    }
 
     private void Start()
     {
@@ -147,6 +157,8 @@ public class ControladorEnergiaHarold : MonoBehaviour
             return;
 
         fuentesCortadas.Add(punto);
+        if (sonidoInterruptor != null)
+            AudioSource.PlayClipAtPoint(sonidoInterruptor, punto.position);
         if (fuentesCortadas.Count != puntosEnergia.Length)
             return;
 
@@ -172,6 +184,7 @@ public class ControladorEnergiaHarold : MonoBehaviour
 
         if (escondite != null && escondite.Oculto)
         {
+            audioReparacion?.Stop();
             puntoEnReparacion = null;
             herramientaEnUso = null;
             panelReparacion.SetActive(false);
@@ -182,6 +195,7 @@ public class ControladorEnergiaHarold : MonoBehaviour
         {
             if (!EstaAlAlcance(puntoEnReparacion) || equipamiento.ObjetoEquipado != herramientaEnUso)
             {
+                audioReparacion?.Stop();
                 puntoEnReparacion = null;
                 herramientaEnUso = null;
                 panelReparacion.SetActive(false);
@@ -226,6 +240,7 @@ public class ControladorEnergiaHarold : MonoBehaviour
             progreso.value = 0f;
             progreso.gameObject.SetActive(true);
             textoReparacion.text = "Restableciendo energía…";
+            ReproducirReparacion();
         }
     }
 
@@ -262,8 +277,26 @@ public class ControladorEnergiaHarold : MonoBehaviour
         return null;
     }
 
+    private void ReproducirReparacion()
+    {
+        if (sonidoReparacion == null)
+            return;
+
+        if (audioReparacion == null)
+        {
+            audioReparacion = gameObject.AddComponent<AudioSource>();
+            audioReparacion.playOnAwake = false;
+            audioReparacion.spatialBlend = 0f;
+            audioReparacion.clip = sonidoReparacion;
+            audioReparacion.loop = true;
+        }
+
+        audioReparacion.Play();
+    }
+
     private void CompletarReparacion()
     {
+        audioReparacion?.Stop();
         puntosReparados.Add(puntoEnReparacion);
         if (!segundoApagon) primerPuntoReparado = puntoEnReparacion;
         puntoEnReparacion = null;
@@ -278,6 +311,7 @@ public class ControladorEnergiaHarold : MonoBehaviour
 
     public void RestaurarAntesDeLasCorredizas()
     {
+        audioReparacion?.Stop();
         puntoEnReparacion = null;
         herramientaEnUso = null;
         tiempoReparando = 0f;
@@ -344,6 +378,8 @@ public class ControladorEnergiaHarold : MonoBehaviour
         progreso.gameObject.SetActive(false);
         panelReparacion.SetActive(false);
     }
+
+    private void OnDisable() => audioReparacion?.Stop();
 
     private void OnDestroy()
     {

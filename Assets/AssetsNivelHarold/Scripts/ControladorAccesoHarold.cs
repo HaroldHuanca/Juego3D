@@ -5,6 +5,8 @@ using UnityEngine;
 public class ControladorAccesoHarold : MonoBehaviour
 {
     [SerializeField] private Transform lector;
+    [SerializeField] private AudioClip sonidoExito;
+    [SerializeField] private AudioClip sonidoError;
     [SerializeField] private Transform corrediza1;
     [SerializeField] private Transform corrediza2;
     [SerializeField] private DefinicionObjeto tarjetaAutorizada;
@@ -46,6 +48,11 @@ public class ControladorAccesoHarold : MonoBehaviour
 
     private void Awake()
     {
+        if (sonidoExito == null)
+            sonidoExito = Resources.Load<AudioClip>("AudioHarold/sonido_exito");
+        if (sonidoError == null)
+            sonidoError = Resources.Load<AudioClip>("AudioHarold/sonido_error");
+
         if (lector == null) lector = BuscarEnEscena("LectorTarjeta");
         if (corrediza1 == null) corrediza1 = BuscarEnEscena("corrediza1");
         if (corrediza2 == null) corrediza2 = BuscarEnEscena("corrediza2");
@@ -102,12 +109,14 @@ public class ControladorAccesoHarold : MonoBehaviour
         if (energia == null)
         {
             Debug.LogError("LectorTarjeta no encontró un controlador de energía activo en NIvelHarold.", this);
+            ReproducirRespuesta(sonidoError);
             notificaciones?.Mostrar("Lector fuera de servicio");
             return;
         }
 
         if (!energia.EnergiaRestablecida)
         {
+            ReproducirRespuesta(sonidoError);
             notificaciones?.Mostrar("Lector sin energía · Restablece la electricidad");
             return;
         }
@@ -115,26 +124,36 @@ public class ControladorAccesoHarold : MonoBehaviour
         if (tarjeta?.definicion == null ||
             (tarjeta.definicion != tarjetaAutorizada && tarjeta.definicion != tarjetaMcLovin))
         {
+            ReproducirRespuesta(sonidoError);
             notificaciones?.Mostrar("Equipa IdBoss o IdMcLovin para usar el lector");
             return;
         }
 
         if (tarjeta.definicion != tarjetaAutorizada)
         {
+            ReproducirRespuesta(sonidoError);
             notificaciones?.Mostrar("No tienes privilegios para entrar en esta instalación", tarjeta.icono);
             return;
         }
 
         if (primera.transform == null || segunda.transform == null || primera.transform == segunda.transform)
         {
+            ReproducirRespuesta(sonidoError);
             notificaciones?.Mostrar("El lector no está conectado a ambas puertas");
             return;
         }
 
         AntesDeAbrir?.Invoke();
         abiertas = true;
+        ReproducirRespuesta(sonidoExito);
         notificaciones?.Mostrar("Acceso autorizado", tarjetaAutorizada.Icono);
         StartCoroutine(Abrir(primera, segunda));
+    }
+
+    private void ReproducirRespuesta(AudioClip clip)
+    {
+        if (clip != null && lector != null)
+            AudioSource.PlayClipAtPoint(clip, lector.position);
     }
 
     private ControladorEnergiaHarold BuscarControladorEnergia()

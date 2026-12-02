@@ -15,6 +15,8 @@ public class CorreoLaptopHarold : MonoBehaviour
     [SerializeField, TextArea(3, 7)] private string mensaje =
         "EL JEFE SIGUE OLVIDANDO SU ID SOBRE LOS ESCRITORIOS DE LAS INSTALACIONES, SI ALGUIEN LO ENCUENTRA QUE SE ENTREGUE EN RECURSOS HUMANOS O SE ENTREGE A SU DUEÑO LO ANTES POSIBLE";
     [SerializeField] private Material blanco;
+    [SerializeField] private AudioClip sonidoClick;
+    private AudioSource audioCorreo;
     private MeshRenderer carcasa;
     private MeshRenderer pantalla;
     private Mesh mallaPantalla;
@@ -101,6 +103,17 @@ public class CorreoLaptopHarold : MonoBehaviour
             CrearVentanaCorreo();
 
         ventanaCorreo.SetActive(true);
+        if (!esInforme && sonidoClick != null)
+        {
+            if (audioCorreo == null)
+            {
+                audioCorreo = gameObject.AddComponent<AudioSource>();
+                audioCorreo.playOnAwake = false;
+                audioCorreo.spatialBlend = 0f;
+            }
+
+            audioCorreo.PlayOneShot(sonidoClick);
+        }
         if (objetoAlLeer != null) objetoAlLeer.SetActive(true);
 
         if (hud == null)

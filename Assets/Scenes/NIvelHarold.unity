@@ -5806,6 +5806,40 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &190528595
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 190528596}
+  m_Layer: 0
+  m_Name: Sonidos
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &190528596
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 190528595}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 43.71313, y: 1, z: 11.82416}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2142340111}
+  - {fileID: 1710464836}
+  - {fileID: 483489491}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &191589266
 GameObject:
   m_ObjectHideFlags: 0
@@ -15379,6 +15413,135 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9127226817247732312, guid: 1f5afde5d668438dcab9f49d62443a12, type: 3}
   m_PrefabInstance: {fileID: 1392309876}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &483489490
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 483489491}
+  - component: {fileID: 483489492}
+  m_Layer: 0
+  m_Name: SonidoAmbiente
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &483489491
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 483489490}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -27.94, y: 2, z: 33.45}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 190528596}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &483489492
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 483489490}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 0b01abe5a4c251949b0cdb4f46b98deb, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 51
+  DopplerLevel: 1
+  MinDistance: 90
+  MaxDistance: 100
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &483691156
 GameObject:
   m_ObjectHideFlags: 0
@@ -18777,24 +18940,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 2390010093}
   m_SourcePrefab: {fileID: 100100000, guid: d9498ce194241caceafbdba0a53fe063, type: 3}
---- !u!1 &2390010092 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: d9498ce194241caceafbdba0a53fe063, type: 3}
-  m_PrefabInstance: {fileID: 593960500}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2390010093
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2390010092}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e4944d2ead74e6d9585866d556e2d22, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SalidaHarold
-  energia: {fileID: 1227765730}
 --- !u!1 &601134986
 GameObject:
   m_ObjectHideFlags: 0
@@ -24135,7 +24280,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 1388947935}
+  m_Mesh: {fileID: 1771653095}
 --- !u!33 &756794661
 MeshFilter:
   m_ObjectHideFlags: 10
@@ -29589,6 +29734,7 @@ MonoBehaviour:
   - {fileID: 661656830}
   - {fileID: 1531704989}
   - {fileID: 333047230}
+  sonidoParpadeo: {fileID: 8300000, guid: 5ab75a5b77208e4a6b2f7424eb8bb5a0, type: 3}
   minimoEncendida: 0.2
   maximoEncendida: 4
   minimoApagada: 0.1
@@ -43975,6 +44121,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa03f14ebcf8461d835f2685860d765c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControladorEnergiaHarold
+  sonidoReparacion: {fileID: 8300000, guid: 5eb4c5510e9b88196bc9410533157d80, type: 3}
+  sonidoInterruptor: {fileID: 8300000, guid: 329dc9cdb7e1557238a3c9a0c7c610b6, type: 3}
   puntosEnergia:
   - {fileID: 1065829164}
   - {fileID: 206974330}
@@ -46977,7 +47125,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 1444111346}
+  m_Mesh: {fileID: 1468386579}
 --- !u!33 &1302217421
 MeshFilter:
   m_ObjectHideFlags: 10
@@ -65407,24 +65555,38 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 2390010095}
   m_SourcePrefab: {fileID: 100100000, guid: d9498ce194241caceafbdba0a53fe063, type: 3}
---- !u!1 &2390010094 stripped
+--- !u!1 &1710464835
 GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: d9498ce194241caceafbdba0a53fe063, type: 3}
-  m_PrefabInstance: {fileID: 1701293265}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2390010095
-MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2390010094}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e4944d2ead74e6d9585866d556e2d22, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SalidaHarold
-  energia: {fileID: 1227765730}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1710464836}
+  - component: {fileID: 2390010111}
+  m_Layer: 0
+  m_Name: SonidoViento
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1710464836
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1710464835}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -53.3, y: 0.34, z: 2.41}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 190528596}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1720914326 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5956309069271173628, guid: 69be6c35003289a59a6bf84e0b833506, type: 3}
@@ -66750,12 +66912,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ee62876d553382d8b100b7a306a1e4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JugadorRecolectorHarold
-  salidas:
-  - {fileID: 2390010093}
-  - {fileID: 2390010095}
-  energia: {fileID: 1227765730}
-  guion: {fileID: 2390010005}
-  persecucion: {fileID: 2390010018}
   camara: {fileID: 1075388115}
   distanciaInteraccion: 5
   capasDetectables:
@@ -66765,6 +66921,12 @@ MonoBehaviour:
   recogiblesPorNombre: []
   notificaciones: {fileID: 1741991000}
   acceso: {fileID: 2390010008}
+  guion: {fileID: 2390010005}
+  persecucion: {fileID: 2390010018}
+  energia: {fileID: 1227765730}
+  salidas:
+  - {fileID: 2390010093}
+  - {fileID: 2390010095}
 --- !u!114 &1794325343
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -68144,7 +68306,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 519432075}
+  m_Mesh: {fileID: 32322267}
 --- !u!33 &1832132061
 MeshFilter:
   m_ObjectHideFlags: 10
@@ -73729,6 +73891,9 @@ MonoBehaviour:
   imagenBoss: {fileID: 2800000, guid: 65804a71a5eae7053b44b1d23e2fb28e, type: 3}
   tarjetaMcLovin: {fileID: 11400000, guid: a3364de6f7b404eabb9ae7d006c4a74f, type: 2}
   imagenMcLovin: {fileID: 2800000, guid: ec6350572d6eba47eadebf973af605fb, type: 3}
+  sonidoAdrenalina: {fileID: 8300000, guid: fe23712adf789d4ce8ece43973113bd5, type: 3}
+  sonidoPan: {fileID: 8300000, guid: 989555449ac9afbba8ec6547e75c184a, type: 3}
+  sonidoPildoras: {fileID: 8300000, guid: 3029db49951c2a079b95b0d0e2e824ad, type: 3}
 --- !u!4 &1938249371
 Transform:
   m_ObjectHideFlags: 0
@@ -81894,6 +82059,135 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &2142340110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2142340111}
+  - component: {fileID: 2142340112}
+  m_Layer: 0
+  m_Name: "SonidoBa\xF1o"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2142340111
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142340110}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 3.85, y: 0, z: -0.94}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 190528596}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &2142340112
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142340110}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 67956fa455b968521b52067e696a06d4, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 10
+  MaxDistance: 15
+  Pan2D: 0
+  rolloffMode: 1
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &2142991456 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 819ca13898cacfb0289e2c583dcdcc9d, type: 3}
@@ -82108,49 +82402,60 @@ MonoBehaviour:
   dialogos:
   - nombre: Entrada
     lineas:
-    - texto: "Tú: Está demasiado oscuro. Voy a buscar una linterna para orientarme."
+    - texto: "T\xFA: Est\xE1 demasiado oscuro. Voy a buscar una linterna para orientarme."
       segundosEnPantalla: 3.5
-  - nombre: Punto de energía
+  - nombre: "Punto de energ\xEDa"
     lineas:
-    - texto: "Tú: Puedo devolverle la luz al edificio. Necesito una caja de herramientas para reparar esta fuente."
+    - texto: "T\xFA: Puedo devolverle la luz al edificio. Necesito una caja de herramientas
+        para reparar esta fuente."
       segundosEnPantalla: 4
-  - nombre: Energía restablecida
+  - nombre: "Energ\xEDa restablecida"
     lineas:
-    - texto: "Tú: Volvió la luz. Ahora puedo usar el lector, si encuentro una tarjeta con acceso."
+    - texto: "T\xFA: Volvi\xF3 la luz. Ahora puedo usar el lector, si encuentro una
+        tarjeta con acceso."
       segundosEnPantalla: 4
-  - nombre: Segundo apagón
+  - nombre: "Segundo apag\xF3n"
     lineas:
-    - texto: "Tú: Se cortó la luz otra vez. Esos pasos vienen hacia mí. Si se acercan, puedo esconderme bajo una mesa."
+    - texto: "T\xFA: Se cort\xF3 la luz otra vez. Esos pasos vienen hacia m\xED.
+        Si se acercan, puedo esconderme bajo una mesa."
       segundosEnPantalla: 4
-    - texto: "Tú: Me queda la caja de herramientas. Tengo que reparar una de las fuentes que siguen pendientes."
+    - texto: "T\xFA: Me queda la caja de herramientas. Tengo que reparar una de las
+        fuentes que siguen pendientes."
       segundosEnPantalla: 4
   - nombre: Fin del acecho
     lineas:
-    - texto: "Tú: Ya no oigo esos pasos. Voy a revisar los correos de las computadoras para encontrar la llave maestra."
+    - texto: "T\xFA: Ya no oigo esos pasos. Voy a revisar los correos de las computadoras
+        para encontrar la llave maestra."
       segundosEnPantalla: 4
   - nombre: Correo del jefe
     lineas:
-    - texto: "Tú: El jefe suele dejar su tarjeta en los escritorios. Voy a revisar las oficinas."
+    - texto: "T\xFA: El jefe suele dejar su tarjeta en los escritorios. Voy a revisar
+        las oficinas."
       segundosEnPantalla: 3.5
   - nombre: Correo de la llave
     lineas:
-    - texto: "Tú: Hay una copia de la llave maestra. Voy a buscarla y revisar cómo funcionan las salidas de emergencia."
+    - texto: "T\xFA: Hay una copia de la llave maestra. Voy a buscarla y revisar
+        c\xF3mo funcionan las salidas de emergencia."
       segundosEnPantalla: 4
   - nombre: Protocolo de salida
     lineas:
-    - texto: "Tú: El informe lo aclara. Con las tres fuentes fuera de servicio, la llave maestra puede abrir una salida."
+    - texto: "T\xFA: El informe lo aclara. Con las tres fuentes fuera de servicio,
+        la llave maestra puede abrir una salida."
       segundosEnPantalla: 4
   - nombre: Acceso autorizado
     lineas:
-    - texto: "Tú: La tarjeta del jefe funcionó. Voy a buscar en la siguiente zona alguna pista sobre cómo salir."
+    - texto: "T\xFA: La tarjeta del jefe funcion\xF3. Voy a buscar en la siguiente
+        zona alguna pista sobre c\xF3mo salir."
       segundosEnPantalla: 4
   - nombre: Sabotaje disponible
     lineas:
-    - texto: "Tú: Ya tengo la llave maestra. Tengo que desactivar las tres fuentes. Las que faltan están marcadas en rojo."
+    - texto: "T\xFA: Ya tengo la llave maestra. Tengo que desactivar las tres fuentes.
+        Las que faltan est\xE1n marcadas en rojo."
       segundosEnPantalla: 4.5
-  - nombre: Apagón final
+  - nombre: "Apag\xF3n final"
     lineas:
-    - texto: "Tú: Se oyeron pasos por todos lados. Tengo que equipar la llave maestra y probar una de las salidas cuanto antes."
+    - texto: "T\xFA: Se oyeron pasos por todos lados. Tengo que equipar la llave
+        maestra y probar una de las salidas cuanto antes."
       segundosEnPantalla: 4.5
   reproducirPrimerDialogoAlIniciar: 1
 --- !u!1 &2390010006
@@ -82198,6 +82503,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControladorAccesoHarold
   lector: {fileID: 2390010012}
+  sonidoExito: {fileID: 8300000, guid: 2dedaee003b1178a1b67cd40c79005cb, type: 3}
+  sonidoError: {fileID: 8300000, guid: 94b2d5a26c9c37836b9cc4acd53ae2dc, type: 3}
   corrediza1: {fileID: 2390010013}
   corrediza2: {fileID: 2390010014}
   tarjetaAutorizada: {fileID: 11400000, guid: d1b52452b69964d6986348acc50adb50, type: 2}
@@ -82368,6 +82675,7 @@ MonoBehaviour:
     SI ALGUIEN LO ENCUENTRA QUE SE ENTREGUE EN RECURSOS HUMANOS O SE ENTREGE A SU
     DUE\xD1O LO ANTES POSIBLE"
   blanco: {fileID: 2100000, guid: 553b221933da41ce81b1d3282698a099, type: 2}
+  sonidoClick: {fileID: 8300000, guid: 09938a0ce00d0d20d8209498b5489b49, type: 3}
 --- !u!1 &2390010022 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4187431728409546316, guid: 3d08ee2b87ed65167bb7f4b125981e0c, type: 3}
@@ -82394,6 +82702,7 @@ MonoBehaviour:
     NADIE LA ENCUENTRA, POR FAVOR SI LA ENCUENTRA DEBERA DE REPORTARLA CON EL JEFE
     O RECURSOS HUMANOS.
   blanco: {fileID: 2100000, guid: 553b221933da41ce81b1d3282698a099, type: 2}
+  sonidoClick: {fileID: 8300000, guid: 09938a0ce00d0d20d8209498b5489b49, type: 3}
 --- !u!1001 &2390010090
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -82440,6 +82749,139 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 03fc9a13988307ab98eae7714fa4c921, type: 3}
   m_PrefabInstance: {fileID: 2390010090}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2390010092 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: d9498ce194241caceafbdba0a53fe063, type: 3}
+  m_PrefabInstance: {fileID: 593960500}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2390010093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2390010092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e4944d2ead74e6d9585866d556e2d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SalidaHarold
+  energia: {fileID: 1227765730}
+--- !u!1 &2390010094 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: d9498ce194241caceafbdba0a53fe063, type: 3}
+  m_PrefabInstance: {fileID: 1701293265}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2390010095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2390010094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e4944d2ead74e6d9585866d556e2d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SalidaHarold
+  energia: {fileID: 1227765730}
+--- !u!82 &2390010111
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1710464835}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 6450305f5f3dc5747a2d4e069bb99cc6, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.292
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 81
+  DopplerLevel: 0
+  MinDistance: 10
+  MaxDistance: 15
+  Pan2D: 0
+  rolloffMode: 1
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!23 &853358952733623558
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -84153,3 +84595,4 @@ SceneRoots:
   - {fileID: 1302217425}
   - {fileID: 593960500}
   - {fileID: 1701293265}
+  - {fileID: 190528596}
