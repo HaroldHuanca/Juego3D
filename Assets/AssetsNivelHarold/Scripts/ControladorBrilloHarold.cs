@@ -56,7 +56,7 @@ public class ControladorBrilloHarold : MonoBehaviour
         foreach (ObjetoInteractuable objeto in FindObjectsByType<ObjetoInteractuable>(FindObjectsInactive.Include))
         {
             if (objeto.gameObject.scene == gameObject.scene)
-                Registrar(objeto.transform, () => objeto != null && objeto.Recolectable);
+                RegistrarRecogible(objeto);
         }
 
         if (energia != null && energia.PuntosEnergia != null)
@@ -94,6 +94,12 @@ public class ControladorBrilloHarold : MonoBehaviour
                 return recolector.transform;
         }
         return null;
+    }
+
+    public void RegistrarRecogible(ObjetoInteractuable objeto)
+    {
+        if (materialResaltado != null)
+            Registrar(objeto.transform, () => objeto != null && objeto.Recolectable);
     }
 
     private void Registrar(Transform raiz, Func<bool> disponible, Func<Vector3, float, bool> proximidad = null, Material material = null)

@@ -40,6 +40,10 @@ public class JugadorRecolectorHarold : MonoBehaviour
 
     public event Action<string> IndicadorCambiado;
 
+    public bool PuedeManipularObjetos => isActiveAndEnabled &&
+        (correoAbierto == null || !correoAbierto.CorreoAbierto) &&
+        (escondite == null || !escondite.Oculto);
+
     void Awake()
     {
         equipamiento = GetComponent<ControladorEquipamiento>();
@@ -166,6 +170,19 @@ public class JugadorRecolectorHarold : MonoBehaviour
 
         DetectarObjeto();
 
+        if (PuedeManipularObjetos && Keyboard.current?.gKey.wasPressedThisFrame == true)
+        {
+            SoltarEquipado();
+            return;
+        }
+
+        if (PuedeManipularObjetos && objetoDetectado != null &&
+            (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true))
+        {
+            IntentarRecoger();
+            return;
+        }
+
         if (Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame)
             return;
 
@@ -199,8 +216,6 @@ public class JugadorRecolectorHarold : MonoBehaviour
             correoAbierto.Leer();
             guion?.RegistrarLectura(correoAbierto);
         }
-        else if (objetoDetectado != null)
-            IntentarRecoger();
     }
 
     public void ReiniciarIntentosSalida() => puertaTrabada = null;
@@ -334,7 +349,7 @@ public class JugadorRecolectorHarold : MonoBehaviour
 
         if (objetoDetectado != null)
         {
-            ActualizarIndicador("E  ·  Recoger " + objetoDetectado.NombreObjeto);
+            ActualizarIndicador("E / Clic derecho  ·  Recoger " + objetoDetectado.NombreObjeto);
             return;
         }
 
@@ -370,6 +385,49 @@ public class JugadorRecolectorHarold : MonoBehaviour
         IndicadorCambiado?.Invoke(mensaje);
     }
 
+    private void SoltarEquipado()
+    {
+        EntradaInventario entrada = equipamiento != null ? equipamiento.ObjetoEquipado : null;
+        GameObject prefab = entrada?.definicion?.PrefabVisual;
+        int capa = LayerMask.NameToLayer("CapasDetectables");
+        if (prefab == null || inventario == null || !inventario.Contiene(entrada) || capa < 0)
+            return;
+
+        Vector3 origen = transform.position + Vector3.up * 0.5f;
+        Vector3 frente = transform.forward;
+        int entorno = ~(1 << gameObject.layer);
+        if (Physics.Raycast(origen, frente, 1f, entorno, QueryTriggerInteraction.Ignore) ||
+            !Physics.Raycast(origen + frente, Vector3.down, out RaycastHit suelo, 3f, entorno, QueryTriggerInteraction.Ignore))
+            return;
+
+        GameObject objeto = Instantiate(prefab, suelo.point, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(objeto, gameObject.scene);
+        Renderer[] partes = objeto.GetComponentsInChildren<Renderer>();
+        if (partes.Length == 0 || !inventario.QuitarCantidad(entrada, 1))
+        {
+            Destroy(objeto);
+            return;
+        }
+
+        float baseVisual = partes[0].bounds.min.y;
+        foreach (Renderer parte in partes)
+            baseVisual = Mathf.Min(baseVisual, parte.bounds.min.y);
+        objeto.transform.position += Vector3.up * (suelo.point.y - baseVisual + 0.025f);
+        foreach (Collider colision in objeto.GetComponentsInChildren<Collider>())
+            colision.enabled = false;
+
+        ObjetoInteractuable recogible = objeto.GetComponent<ObjetoInteractuable>();
+        if (recogible == null)
+            recogible = objeto.AddComponent<ObjetoInteractuable>();
+        recogible.ConfigurarUnidadSoltada(entrada.definicion);
+        AsegurarColliderRecogida(objeto.transform, capa);
+        guion?.RegistrarRecogible(recogible);
+        foreach (ControladorBrilloHarold brillo in FindObjectsByType<ControladorBrilloHarold>())
+            if (brillo.gameObject.scene == gameObject.scene)
+                brillo.RegistrarRecogible(recogible);
+        notificaciones?.Mostrar("Soltaste: " + entrada.nombre, entrada.icono);
+    }
+
     void IntentarRecoger()
     {
         if (inventario == null || objetoDetectado == null)
@@ -379,9 +437,9 @@ public class JugadorRecolectorHarold : MonoBehaviour
 
         string pista = objeto.IdObjeto switch
         {
-            "Adrenalina" => "Con F me moveré más rápido hasta salir del edificio.",
-            "BotellaPildoras" => "Si las tomo con F, me sentiré mejor.",
-            "Pan" => "Si lo como con F, recuperaré fuerzas.",
+            "Adrenalina" => "Con clic izquierdo me moveré más rápido hasta salir del edificio.",
+            "BotellaPildoras" => "Si las tomo con clic izquierdo, me sentiré mejor.",
+            "Pan" => "Si lo como con clic izquierdo, recuperaré fuerzas.",
             _ => null
         };
         string mensaje = "Has encontrado: " + objeto.NombreObjeto;

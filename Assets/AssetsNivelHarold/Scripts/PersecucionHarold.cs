@@ -15,6 +15,12 @@ public class PersecucionHarold : MonoBehaviour
     [SerializeField] private RuntimeAnimatorController animacion;
     [SerializeField] private Material material;
     [SerializeField] private AudioClip sonidoSusto;
+    [SerializeField] private AudioClip sonidoCaminar;
+    [SerializeField] private AudioClip sonidoGemidos;
+    private const float DistanciaMinimaAudio = 15f;
+    private const float DistanciaMaximaAudio = 20f;
+    private const float PausaEntreGemidos = 10f;
+    private const double DuracionGemido = 5d;
     [SerializeField, Min(0)] private float esperaTrasAbrir = 30f;
     [SerializeField, Min(1)] private float radioInicial = 10f;
     [SerializeField, Min(0.1f)] private float intervaloPatrulla = 10f;
@@ -42,6 +48,9 @@ public class PersecucionHarold : MonoBehaviour
         public NavMeshAgent agente;
         public MonstruoWarehouse susto;
         public Animator animador;
+        public AudioSource pasos;
+        public AudioSource gemidos;
+        public double siguienteGemido;
         public float radioFijo;
         public float siguienteDestino;
         public Vector3? destinoPatrulla;
@@ -74,6 +83,11 @@ public class PersecucionHarold : MonoBehaviour
             enabled = false;
             return;
         }
+
+        if (sonidoCaminar == null)
+            sonidoCaminar = Resources.Load<AudioClip>("AudioHarold/caminarMonstruo");
+        if (sonidoGemidos == null)
+            sonidoGemidos = Resources.Load<AudioClip>("AudioHarold/gemidosMonstruo");
 
         escondite = jugador.GetComponent<EsconditeHarold>();
         camara = jugador.GetComponentInChildren<Camara>();
@@ -112,6 +126,8 @@ public class PersecucionHarold : MonoBehaviour
         foreach (Monstruo monstruo in monstruos)
         {
             NavMeshAgent agente = monstruo.agente;
+            float distancia = Vector3.Distance(jugador.transform.position, agente.transform.position);
+            ActualizarSonidos(monstruo, distancia, captura);
             if (monstruo.susto.EnCaptura || !agente.isOnNavMesh)
                 continue;
 
@@ -120,7 +136,6 @@ public class PersecucionHarold : MonoBehaviour
             float radioDeteccion = (segundoAcecho ? monstruo.radioFijo : radioDeteccionInicial) +
                 escalones * (segundoAcecho ? 10f : 5f);
             float aumentoVelocidad = escalones * (segundoAcecho ? 4f : 2f);
-            float distancia = Vector3.Distance(jugador.transform.position, agente.transform.position);
             float cercania = 1f - Mathf.InverseLerp(1.8f, radioDeteccion, distancia);
             intensidad = Mathf.Max(intensidad, Mathf.SmoothStep(0f, 1f, cercania) * intensidadCamara);
             if (listo && visible && distancia <= 1.8f && AlcanceSinObstaculos(agente))
@@ -253,8 +268,59 @@ public class PersecucionHarold : MonoBehaviour
 
         var susto = actor.AddComponent<MonstruoWarehouse>();
         susto.ConfigurarSustoHarold(jugador.transform, animador, sonidoSusto);
-        monstruos.Add(new Monstruo { agente = agente, susto = susto, animador = animador, radioFijo = radio });
+        monstruos.Add(new Monstruo
+        {
+            agente = agente,
+            susto = susto,
+            animador = animador,
+            radioFijo = radio,
+            pasos = CrearFuenteSonido(actor.transform, "Pasos", sonidoCaminar, 0.45f, continuo: true),
+            gemidos = CrearFuenteSonido(actor.transform, "Gemidos", sonidoGemidos, 0.7f, continuo: false)
+        });
         return true;
+    }
+
+    private static AudioSource CrearFuenteSonido(Transform actor, string nombre, AudioClip clip, float volumen, bool continuo)
+    {
+        if (clip == null)
+            return null;
+
+        var objeto = new GameObject(nombre);
+        objeto.transform.SetParent(actor, false);
+        AudioSource fuente = objeto.AddComponent<AudioSource>();
+        fuente.playOnAwake = false;
+        fuente.clip = clip;
+        fuente.spatialBlend = 1f;
+        fuente.loop = continuo;
+        fuente.volume = volumen;
+        fuente.dopplerLevel = 0f;
+        fuente.rolloffMode = AudioRolloffMode.Linear;
+        fuente.minDistance = DistanciaMinimaAudio;
+        fuente.maxDistance = DistanciaMaximaAudio;
+        return fuente;
+    }
+
+    private static void ActualizarSonidos(Monstruo monstruo, float distancia, bool captura)
+    {
+        bool cerca = distancia < DistanciaMaximaAudio;
+        if (monstruo.pasos != null)
+        {
+            bool caminando = cerca && !captura && monstruo.agente.isOnNavMesh &&
+                monstruo.agente.velocity.sqrMagnitude > 0.04f;
+            if (caminando && !monstruo.pasos.isPlaying)
+                monstruo.pasos.Play();
+            else if (!caminando && monstruo.pasos.isPlaying)
+                monstruo.pasos.Stop();
+        }
+
+        if (monstruo.gemidos == null || !cerca || captura || AudioSettings.dspTime < monstruo.siguienteGemido)
+            return;
+
+        double inicio = AudioSettings.dspTime + 0.05d;
+        double fin = inicio + Math.Min(DuracionGemido, monstruo.gemidos.clip.length);
+        monstruo.gemidos.PlayScheduled(inicio);
+        monstruo.gemidos.SetScheduledEndTime(fin);
+        monstruo.siguienteGemido = fin + PausaEntreGemidos;
     }
 
     private Animator PrepararModelo(GameObject modelo, Vector3 origen)

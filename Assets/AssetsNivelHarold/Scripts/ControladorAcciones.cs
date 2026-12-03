@@ -17,6 +17,7 @@ public class ControladorAcciones : MonoBehaviour
     [SerializeField] private AudioClip sonidoPildoras;
     private AudioSource audioConsumibles;
 
+    private JugadorRecolectorHarold recolector;
     private GameObject panelInspeccion;
     private RawImage imagenTarjeta;
     private EntradaInventario tarjetaInspeccionada;
@@ -32,20 +33,22 @@ public class ControladorAcciones : MonoBehaviour
 
         if (equipamiento == null)
             Debug.LogError("No se encontró ControladorEquipamiento.", this);
+        else
+            recolector = equipamiento.GetComponent<JugadorRecolectorHarold>();
     }
 
     private void Update()
     {
-        if (Keyboard.current == null || equipamiento == null)
+        if (equipamiento == null || (recolector != null && !recolector.PuedeManipularObjetos))
             return;
 
-        if (tarjetaInspeccionada != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (tarjetaInspeccionada != null && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
         {
             CerrarInspeccion();
             return;
         }
 
-        if (Keyboard.current.fKey.wasPressedThisFrame)
+        if (Keyboard.current?.fKey.wasPressedThisFrame == true || Mouse.current?.leftButton.wasPressedThisFrame == true)
             EjecutarAccion();
     }
 
@@ -192,7 +195,7 @@ public class ControladorAcciones : MonoBehaviour
         texto.fontSize = 22;
         texto.alignment = TextAnchor.MiddleCenter;
         texto.color = new Color(0.71f, 0.97f, 0.77f);
-        texto.text = "F / ESC  ·  Bajar tarjeta";
+        texto.text = "F / Clic izquierdo / Esc  ·  Bajar tarjeta";
         texto.raycastTarget = false;
         texto.rectTransform.anchoredPosition = new Vector2(0f, -350f);
         texto.rectTransform.sizeDelta = new Vector2(420f, 40f);

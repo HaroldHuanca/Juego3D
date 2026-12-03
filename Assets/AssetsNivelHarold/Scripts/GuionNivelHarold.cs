@@ -133,6 +133,8 @@ public class GuionNivelHarold : MonoBehaviour
         dialogoActivo = null;
     }
 
+    public void RegistrarRecogible(ObjetoInteractuable objeto) => recogibles.Add(objeto);
+
     public void RegistrarLectura(CorreoLaptopHarold pista)
     {
         if (pista != monitorServidores)
@@ -260,7 +262,7 @@ public class GuionNivelHarold : MonoBehaviour
                         senales.Add((fuente, objetivo == 50 ? "Deshabilitar energía" : "Reparar energía"));
                 break;
             case 40:
-                senales.Add((monitorServidores.ObjetoRevelado, "Llave maestra"));
+                SenalarRecogible("Llaves", "Llave maestra");
                 break;
             case 51:
                 foreach (SalidaHarold salida in salidas)
@@ -279,7 +281,7 @@ public class GuionNivelHarold : MonoBehaviour
     private void SenalarRecogible(string id, string texto)
     {
         foreach (ObjetoInteractuable objeto in recogibles)
-            if (objeto != null && objeto.Definicion != null && objeto.Definicion.IdObjeto == id)
+            if (objeto != null && objeto.Recolectable && objeto.Definicion != null && objeto.Definicion.IdObjeto == id)
                 senales.Add((objeto.transform, texto));
     }
 

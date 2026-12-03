@@ -67991,8 +67991,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 83}
-  m_SizeDelta: {x: 650, y: 30}
+  m_AnchoredPosition: {x: 0, y: -24}
+  m_SizeDelta: {x: 650, y: 22}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &1766468703
 MonoBehaviour:
@@ -68014,7 +68014,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "INVENTARIO   1-9 EQUIPAR  \xB7  0 GUARDAR  \xB7  F USAR"
+  m_text: "Inventario  [1-9] E[recoger] F/Click[usar] G[soltar]"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -84617,6 +84617,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23a25762e02d403d97c213eec7e7bdf8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PersecucionHarold
+  sonidoGemidos: {fileID: 8300000, guid: 60f24229eba05ce3cb8ff4b2892fba1b, type: 3}
+  sonidoCaminar: {fileID: 8300000, guid: 9351ec4c68a491660baeac24c3197f62, type: 3}
   acceso: {fileID: 2390010008}
   energia: {fileID: 1227765730}
   guion: {fileID: 2390010005}

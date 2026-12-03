@@ -40,6 +40,13 @@ public class ObjetoInteractuable : MonoBehaviour
             definicion = valor;
     }
 
+    public void ConfigurarUnidadSoltada(DefinicionObjeto objeto)
+    {
+        definicion = objeto;
+        cantidad = 1;
+        recolectable = true;
+    }
+
     public void Recoger()
     {
         if (!recolectable)
