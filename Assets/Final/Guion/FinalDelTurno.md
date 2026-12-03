@@ -2,7 +2,7 @@
 
 ## 1. El anuncio y el apagón
 
-La música de la radio se corta a mitad de una canción. Entra una voz tranquila.
+Al empezar, la música de la radio se corta un instante con estática: «…aviso importante a la población…». Aparece la indicación de acercarse a la radio del mostrador para escucharlo. Al llegar, la música se corta y entra una voz tranquila.
 
 > «Atención. Comunicado de emergencia de la DEFA. Se solicita a la población que escuche este mensaje en su totalidad.
 >
@@ -14,26 +14,40 @@ La música de la radio se corta a mitad de una canción. Entra una voz tranquila
 >
 > Atenc....»
 
-Se corta la luz. Se oyen pasos y mucho ruido detrás del jugador. La pantalla empieza a temblar y aparece **CORRE** en rojo. Al cruzar la puerta frontal, el temblor se detiene de golpe. La tienda queda a oscuras. Aparece el pensamiento *«Tal vez debería revisar el generador»*.
+La voz se corta y las luces empiezan a titilar, cada vez peor. En los destellos se ve una criatura encorvada, de pie detrás del mostrador, frente a la puerta del fondo, mirando al jugador; se la oye respirar. En el último destello grita y la tienda queda a oscuras. Se oyen pasos y mucho ruido detrás del jugador. La pantalla empieza a temblar y aparece **CORRE** en rojo. Al cruzar la puerta frontal, el temblor se detiene de golpe. La tienda queda a oscuras. Aparece el pensamiento *«Tal vez debería revisar el generador»*.
 
-## 2. El bosque y las apariciones
+## 2. El sendero y la cabaña
 
-Un cable sale de la tienda y guía al jugador por un sendero corto. Hay dos encuentros, con silencio entre ellos.
+Al cruzar la reja, frente a la tienda, empieza un camino de tierra muy tenue que solo se distingue bien con la linterna. Entre los árboles, a lo lejos, se ve el farol de aceite del porche de una cabaña. A mitad del sendero, una silueta cruza entre los árboles y desaparece.
 
-**La criatura bajo la caseta.** Al llegar, se ven unos dedos largos saliendo por debajo de la puerta. Cuando el jugador pisa el primer escalón, los dedos se recogen lentamente. Tiene que abrir esa puerta por voluntad propia. Dentro encuentra marcas en el polvo que llegan hasta el generador y desaparecen debajo de él.
+La cabaña está iluminada por faroles de aceite, pero no hay nadie. Dentro hay señales de que algo pasó ahí: sangre, rasguños, un ritual en el suelo, un refrigerador que es mejor no abrir. Sobre la mesa, junto a un farol, hay una nota y una llave.
 
-**Encuentro pendiente.** Falta definir la otra aparición y su ubicación en el recorrido.
+> «Si se va la luz, no esperes a nadie. La energía vuelve desde el búnker, al este, pasando los árboles. Faltan fusibles: los saqué para que no lo encendieran. Están ahí abajo, donde los dejé.
+> No hables con lo que esté en las literas.
+> — R.»
 
-## 3. El generador orgánico
+Al tomar la llave, el farol de la mesa se apaga solo.
 
-Por fuera parece un generador industrial viejo. Tiene un medidor, cables y una tapa con el logotipo de la tienda. Al levantarla, el jugador descubre unas costillas que se abren y cierran con dificultad. Cada respiración mueve la aguja del voltímetro un par de milímetros.
+## 3. El búnker y los fusibles
 
-Los restos radiactivos están en una nevera de transporte, al costado, dentro de una bolsa marcada. El jugador abre la nevera, toma la bolsa y deposita su contenido en la cavidad. Las costillas se cierran. Se escucha un trago. La aguja sube.
+La escotilla del búnker está cerrada con candado y se abre con la llave de la cabaña. Abajo solo funcionan las luces de emergencia: rojas, tenues, con cortes irregulares. La radio de la sala de mando emite estática.
+
+En la sala del generador está la caja de fusibles principal. Al abrirla faltan 3 fusibles. Están repartidos por el búnker:
+
+- **Sala de mando:** sobre la consola, junto a la radio.
+- **Dormitorio:** en una de las literas.
+- **Hub:** sobre una caja.
+
+El jugador los coloca en la caja (puede hacerlo de a uno) y sube la palanca. El generador arranca y el piloto de la caja pasa de falla a suministro. No se enciende ninguna luz nueva: las luces de emergencia simplemente dejan de parpadear.
 
 ## 4. La vuelta, el fin del turno y el bus
 
-Al regresar, se han encendido algunas lámparas del sendero. Ya en la tienda, la música continúa donde se cortó. El jugador ficha su salida. La máquina imprime la hora y él toma el bus.
+Ya en la tienda, la luz ha vuelto, la criatura ya no está en la puerta y la música continúa donde se cortó. El jugador ficha su salida. La máquina imprime la hora: «Turno cerrado. El último bus ya viene».
 
-El jugador se sienta y ve cómo la tienda se pierde de vista por la ventana. La impresora de boletos, junto al conductor, hace exactamente el mismo ruido que el reloj de fichar. El conductor arranca el papel y se lo pasa por encima del hombro.
+La parada está al otro lado de la carretera, hacia el norte, a unos 60 m de la tienda. Mientras el jugador camina, el bus llega con los faros encendidos, frena y abre las puertas. El jugador sube y se sienta junto a la ventana.
 
-**Conductor.** [Frase final pendiente.]
+El bus arranca hacia el sur y pasa junto a la tienda, que se pierde de vista por la ventana. La impresora de boletos, junto al conductor, hace exactamente el mismo ruido que el reloj de fichar. El conductor le pasa el boleto: tiene la misma hora que su salida.
+
+**Conductor.** «Qué raro… según la máquina, usted ya subió esta noche.»
+
+Fundido a negro. *Fin del turno.*
