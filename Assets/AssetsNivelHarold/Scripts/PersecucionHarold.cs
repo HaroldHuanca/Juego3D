@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using Unity.AI.Navigation;
 using Random = UnityEngine.Random;
 
 public class PersecucionHarold : MonoBehaviour
@@ -18,7 +19,7 @@ public class PersecucionHarold : MonoBehaviour
     [SerializeField, Min(1)] private float radioInicial = 10f;
     [SerializeField, Min(0.1f)] private float intervaloPatrulla = 10f;
     [SerializeField, Min(0.1f)] private float velocidadPatrulla = 1.75f;
-    [SerializeField, Min(1)] private float radioDeteccionInicial = 7f;
+    [SerializeField, Min(1)] private float radioDeteccionInicial = 10f;
     [SerializeField, Min(0.1f)] private float velocidadPersecucion = 2.3f;
     [SerializeField, Range(0f, 0.24f)] private float intensidadCamara = 0.23f;
     [SerializeField, Min(0)] private float danio = 25f;
@@ -30,7 +31,8 @@ public class PersecucionHarold : MonoBehaviour
     private Camara camara;
     private NavMeshData datosNavegacion;
     private NavMeshDataInstance instanciaNavegacion;
-    private NavMeshTriangulation mapaPatrulla;
+    [SerializeField, Tooltip("Superficie activa con NavMesh horneado para reemplazar la generación automática.")]
+    private NavMeshSurface superficieNavegacion;
     [SerializeField] private Transform salida1;
     [SerializeField] private Transform salida2;
     [SerializeField] private Transform servidores;
@@ -43,7 +45,9 @@ public class PersecucionHarold : MonoBehaviour
         public float radioFijo;
         public float siguienteDestino;
         public Vector3? destinoPatrulla;
-        public bool reanudarRuta;
+        public float reintentarPatrulla;
+        public float siguienteRevisionPatrulla;
+        public Vector3 posicionRevisionPatrulla;
         public bool persiguiendo;
         public float siguienteRutaPersecucion;
     }
@@ -111,9 +115,11 @@ public class PersecucionHarold : MonoBehaviour
             if (monstruo.susto.EnCaptura || !agente.isOnNavMesh)
                 continue;
 
-            int escalones = monstruo.radioFijo > 0f ? Mathf.FloorToInt((Time.time - inicioAcecho) / 30f) : 0;
-            float radioDeteccion = monstruo.radioFijo > 0f ? monstruo.radioFijo + escalones * 10f :
-                radioDeteccionInicial + 0.5f * Mathf.Floor((Time.time - inicioAcecho) / 10f);
+            bool segundoAcecho = monstruo.radioFijo > 0f;
+            int escalones = Mathf.FloorToInt((Time.time - inicioAcecho) / (segundoAcecho ? 30f : 10f));
+            float radioDeteccion = (segundoAcecho ? monstruo.radioFijo : radioDeteccionInicial) +
+                escalones * (segundoAcecho ? 10f : 5f);
+            float aumentoVelocidad = escalones * (segundoAcecho ? 4f : 2f);
             float distancia = Vector3.Distance(jugador.transform.position, agente.transform.position);
             float cercania = 1f - Mathf.InverseLerp(1.8f, radioDeteccion, distancia);
             intensidad = Mathf.Max(intensidad, Mathf.SmoothStep(0f, 1f, cercania) * intensidadCamara);
@@ -126,7 +132,7 @@ public class PersecucionHarold : MonoBehaviour
                 continue;
             }
 
-            ActualizarMovimiento(monstruo, listo && visible && distancia <= radioDeteccion, escalones * 4f);
+            ActualizarMovimiento(monstruo, listo && visible && distancia <= radioDeteccion, aumentoVelocidad);
             monstruo.animador.speed = agente.velocity.magnitude / 1.5f * 0.65f;
         }
 
@@ -186,7 +192,7 @@ public class PersecucionHarold : MonoBehaviour
             referencia = respaldo;
 
         Vector3 aparicion = alternativa;
-        if (referencia != null && NavMesh.SamplePosition(referencia.position, out var punto, 8f, NavMesh.AllAreas))
+        if (referencia != null && NavMesh.SamplePosition(referencia.position, out var punto, 8f, FiltroNavegacion))
             aparicion = punto.position;
         else
             Debug.LogWarning($"No se encontró una posición navegable cerca de {nombre}. Se usa una aparición alternativa.", this);
@@ -197,7 +203,17 @@ public class PersecucionHarold : MonoBehaviour
 
     private bool PrepararNavegacion(out Vector3 aparicion, bool exigirAparicion = true)
     {
-        if (!PrepararNavegacion(NavMeshCollectGeometry.PhysicsColliders, exigirAparicion, out aparicion) &&
+        if (superficieNavegacion != null)
+        {
+            if (!superficieNavegacion.isActiveAndEnabled || superficieNavegacion.navMeshData == null ||
+                !BuscarAparicionInicial(exigirAparicion, out aparicion))
+            {
+                aparicion = default;
+                Debug.LogError("El NavMesh del Inspector debe estar activo, horneado y cubrir la zona de juego.", this);
+                return false;
+            }
+        }
+        else if (!PrepararNavegacion(NavMeshCollectGeometry.PhysicsColliders, exigirAparicion, out aparicion) &&
             !PrepararNavegacion(NavMeshCollectGeometry.RenderMeshes, exigirAparicion, out aparicion))
         {
             Debug.LogError("NIvelHarold no tiene una ruta navegable para iniciar el acecho.", this);
@@ -220,6 +236,8 @@ public class PersecucionHarold : MonoBehaviour
         Animator animador = PrepararModelo(modelo, actor.transform.position);
 
         NavMeshAgent agente = actor.AddComponent<NavMeshAgent>();
+        if (superficieNavegacion != null)
+            agente.agentTypeID = superficieNavegacion.agentTypeID;
         agente.radius = 0.45f;
         agente.height = 2f;
         agente.stoppingDistance = 0.9f;
@@ -273,7 +291,7 @@ public class PersecucionHarold : MonoBehaviour
     private bool BuscarAparicion(out Vector3 aparicion)
     {
         aparicion = default;
-        if (!NavMesh.SamplePosition(PiesJugador(), out var desde, 2.5f, NavMesh.AllAreas))
+        if (!NavMesh.SamplePosition(PiesJugador(), out var desde, 2.5f, FiltroNavegacion))
             return false;
 
         Vector3 origen = desde.position;
@@ -282,7 +300,7 @@ public class PersecucionHarold : MonoBehaviour
             Vector2 direccion = Random.insideUnitCircle.normalized;
             float distancia = Random.Range(intento < 24 ? 5f : 2.8f, radioInicial);
             Vector3 propuesta = origen + new Vector3(direccion.x, 0, direccion.y) * distancia;
-            if (NavMesh.SamplePosition(propuesta, out var candidato, 1.5f, NavMesh.AllAreas) &&
+            if (NavMesh.SamplePosition(propuesta, out var candidato, 1.5f, FiltroNavegacion) &&
                 Vector3.Distance(origen, candidato.position) >= 2.6f &&
                 RutaCompleta(origen, candidato.position))
             {
@@ -299,9 +317,10 @@ public class PersecucionHarold : MonoBehaviour
         if (detectado != monstruo.persiguiendo)
         {
             monstruo.persiguiendo = detectado;
-            monstruo.agente.ResetPath();
             monstruo.siguienteRutaPersecucion = 0f;
-            monstruo.reanudarRuta = !monstruo.persiguiendo;
+            monstruo.siguienteDestino = 0f;
+            monstruo.reintentarPatrulla = 0f;
+            monstruo.siguienteRevisionPatrulla = 0f;
         }
 
         monstruo.agente.speed = (detectado ? velocidadPersecucion : velocidadPatrulla) + aumentoVelocidad;
@@ -315,8 +334,12 @@ public class PersecucionHarold : MonoBehaviour
             return;
 
         monstruo.siguienteRutaPersecucion = Time.time + 0.35f;
-        if (NavMesh.SamplePosition(PiesJugador(), out var destino, 1.5f, monstruo.agente.areaMask))
-            TrazarRuta(monstruo.agente, destino.position);
+        if (NavMesh.SamplePosition(PiesJugador(), out var destino, 1.5f, FiltroNavegacion) &&
+            TrazarRuta(monstruo.agente, destino.position))
+            return;
+
+        // Una isla desconectada no debe dejar al monstruo inmóvil.
+        ActualizarPatrulla(monstruo);
     }
 
     private void AplicarEfectoCamara(float intensidad)
@@ -331,52 +354,58 @@ public class PersecucionHarold : MonoBehaviour
 
     private void ActualizarPatrulla(Monstruo monstruo)
     {
-        if (Time.time >= monstruo.siguienteDestino)
-        {
-            monstruo.siguienteDestino = Time.time + intervaloPatrulla;
-            if (ElegirDestino(monstruo))
-                monstruo.reanudarRuta = false;
-        }
-
-        if (!monstruo.reanudarRuta)
+        NavMeshAgent agente = monstruo.agente;
+        if (agente.pathPending || Time.time < monstruo.reintentarPatrulla)
             return;
 
-        monstruo.reanudarRuta = false;
-        if (monstruo.destinoPatrulla.HasValue)
-            TrazarRuta(monstruo.agente, monstruo.destinoPatrulla.Value);
+        bool sinRuta = !agente.hasPath || agente.pathStatus != NavMeshPathStatus.PathComplete ||
+            agente.remainingDistance <= agente.stoppingDistance + 0.1f;
+        bool atascado = false;
+        if (Time.time >= monstruo.siguienteRevisionPatrulla)
+        {
+            Vector3 posicion = agente.transform.position;
+            atascado = monstruo.siguienteRevisionPatrulla > 0f &&
+                (posicion - monstruo.posicionRevisionPatrulla).sqrMagnitude < 0.04f;
+            monstruo.posicionRevisionPatrulla = posicion;
+            monstruo.siguienteRevisionPatrulla = Time.time + 1f;
+        }
+
+        if (!sinRuta && !atascado && Time.time < monstruo.siguienteDestino)
+            return;
+
+        bool encontro = ElegirDestino(monstruo);
+        // Reintentar pronto incluso si este lote de candidatos falla.
+        monstruo.siguienteDestino = Time.time + (encontro ? intervaloPatrulla : 0.5f);
+        monstruo.reintentarPatrulla = encontro ? 0f : monstruo.siguienteDestino;
     }
 
     private bool ElegirDestino(Monstruo monstruo)
     {
-        Vector3 origen = monstruo.agente.transform.position;
-        float radio = radioInicial + Mathf.Floor((Time.time - inicioAcecho) / 10f);
-        for (int intento = 0; intento < 24; intento++)
+        NavMeshAgent agente = monstruo.agente;
+        Vector3 origen = agente.transform.position;
+        float radio = Mathf.Max(4f, radioInicial);
+        float distanciaMinima = Mathf.Max(1.25f, agente.stoppingDistance + 0.5f);
+        float anguloInicial = Random.Range(0f, 2f * Mathf.PI);
+        for (int intento = 0; intento < 16; intento++)
         {
-            Vector3 propuesta;
-            if (monstruo.radioFijo > 0f)
-            {
-                int triangulo = Random.Range(0, mapaPatrulla.indices.Length / 3) * 3;
-                propuesta = (mapaPatrulla.vertices[mapaPatrulla.indices[triangulo]] +
-                    mapaPatrulla.vertices[mapaPatrulla.indices[triangulo + 1]] +
-                    mapaPatrulla.vertices[mapaPatrulla.indices[triangulo + 2]]) / 3f;
-            }
-            else
-            {
-                Vector2 paso = Random.insideUnitCircle * radio;
-                propuesta = origen + new Vector3(paso.x, 0f, paso.y);
-            }
-            if (!NavMesh.SamplePosition(propuesta, out var candidato, 1.5f, NavMesh.AllAreas))
+            float angulo = anguloInicial + intento * Mathf.PI / 4f;
+            float distancia = intento < 8 ? radio * Random.Range(0.55f, 1f) : distanciaMinima * 1.5f;
+            Vector3 propuesta = origen + new Vector3(Mathf.Cos(angulo), 0f, Mathf.Sin(angulo)) * distancia;
+            if (!NavMesh.SamplePosition(propuesta, out var candidato, 1.75f, FiltroNavegacion))
                 continue;
 
             Vector3 destino = candidato.position;
-            if ((destino - origen).sqrMagnitude < 2.5f * 2.5f ||
+            if ((destino - origen).sqrMagnitude < distanciaMinima * distanciaMinima ||
                 (monstruo.destinoPatrulla.HasValue && (destino - monstruo.destinoPatrulla.Value).sqrMagnitude < 1f) ||
-                !TrazarRuta(monstruo.agente, destino))
+                !TrazarRuta(agente, destino))
                 continue;
 
             monstruo.destinoPatrulla = destino;
             return true;
         }
+
+        // Tras intentar alternativas, el destino anterior puede servir desde una nueva posición.
+        monstruo.destinoPatrulla = null;
         return false;
     }
 
@@ -403,10 +432,10 @@ public class PersecucionHarold : MonoBehaviour
             return;
 
         siguienteAtaque = Time.time + recarga;
-        monstruo.reanudarRuta = true;
+        monstruo.siguienteDestino = 0f;
 
         Vector3 pies = PiesJugador();
-        if (!NavMesh.SamplePosition(pies, out var salida, 2f, NavMesh.AllAreas))
+        if (!NavMesh.SamplePosition(pies, out var salida, 2f, FiltroNavegacion))
             return;
 
         float radio = jugador.radius * Mathf.Max(Mathf.Abs(jugador.transform.lossyScale.x), Mathf.Abs(jugador.transform.lossyScale.z));
@@ -417,7 +446,7 @@ public class PersecucionHarold : MonoBehaviour
             Vector2 direccion = Random.insideUnitCircle.normalized;
             float distancia = distanciaEmpuje + (intento / 16) * 0.7f;
             Vector3 propuesta = origen + new Vector3(direccion.x, 0, direccion.y) * distancia;
-            if (!NavMesh.SamplePosition(propuesta, out var candidato, 0.9f, NavMesh.AllAreas))
+            if (!NavMesh.SamplePosition(propuesta, out var candidato, 0.9f, FiltroNavegacion))
                 continue;
 
             Vector3 separacion = candidato.position - origen;
@@ -439,10 +468,10 @@ public class PersecucionHarold : MonoBehaviour
         }
     }
 
-    private static bool RutaCompleta(Vector3 origen, Vector3 destino)
+    private bool RutaCompleta(Vector3 origen, Vector3 destino)
     {
         var ruta = new NavMeshPath();
-        return NavMesh.CalculatePath(origen, destino, NavMesh.AllAreas, ruta) &&
+        return NavMesh.CalculatePath(origen, destino, FiltroNavegacion, ruta) &&
             ruta.status == NavMeshPathStatus.PathComplete;
     }
 
@@ -532,35 +561,28 @@ public class PersecucionHarold : MonoBehaviour
         if (datosNavegacion != null)
         {
             instanciaNavegacion = NavMesh.AddNavMeshData(datosNavegacion);
-            if (instanciaNavegacion.valid)
-            {
-                if (exigirAparicion)
-                {
-                    if (BuscarAparicion(out aparicion))
-                        return true;
-                }
-                else
-                {
-                    mapaPatrulla = NavMesh.CalculateTriangulation();
-                    if (mapaPatrulla.indices.Length >= 3)
-                    {
-                        if (NavMesh.SamplePosition(PiesJugador(), out var cerca, 4f, NavMesh.AllAreas))
-                            aparicion = cerca.position;
-                        else
-                        {
-                            int[] indices = mapaPatrulla.indices;
-                            Vector3[] vertices = mapaPatrulla.vertices;
-                            aparicion = (vertices[indices[0]] + vertices[indices[1]] + vertices[indices[2]]) / 3f;
-                        }
-
-                        return true;
-                    }
-                }
-            }
+            if (instanciaNavegacion.valid && BuscarAparicionInicial(exigirAparicion, out aparicion))
+                return true;
         }
 
         LiberarNavegacion();
         return false;
+    }
+
+    private NavMeshQueryFilter FiltroNavegacion => new()
+    {
+        agentTypeID = superficieNavegacion != null ? superficieNavegacion.agentTypeID : NavMesh.GetSettingsByID(0).agentTypeID,
+        areaMask = NavMesh.AllAreas
+    };
+
+    private bool BuscarAparicionInicial(bool buscarLejos, out Vector3 aparicion)
+    {
+        if (buscarLejos)
+            return BuscarAparicion(out aparicion);
+
+        bool cerca = NavMesh.SamplePosition(PiesJugador(), out var punto, 4f, FiltroNavegacion);
+        aparicion = punto.position;
+        return cerca;
     }
 
     private void LiberarNavegacion()
@@ -571,7 +593,6 @@ public class PersecucionHarold : MonoBehaviour
         if (datosNavegacion != null)
             Destroy(datosNavegacion);
         datosNavegacion = null;
-        mapaPatrulla = default;
     }
 
     private void OnDisable() => AplicarEfectoCamara(0f);

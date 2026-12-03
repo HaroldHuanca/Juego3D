@@ -1,13 +1,9 @@
-using Mundo1.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class CorreoLaptopHarold : MonoBehaviour
 {
-    private const string TareaCorreo = "leer_correo_jefe";
-
-    [SerializeField] private HUDTareasMundo1 hud;
     [SerializeField] private GameObject objetoAlLeer;
     [SerializeField] private DefinicionObjeto definicionAlLeer;
     [SerializeField] private Transform referenciaFrontal;
@@ -26,6 +22,16 @@ public class CorreoLaptopHarold : MonoBehaviour
     private bool pistaMostrada;
 
     public string IndicadorLectura => esInforme ? "E  ·  Leer informe" : "E  ·  Leer correo";
+
+    public Transform ObjetoRevelado => objetoAlLeer != null ? objetoAlLeer.transform : null;
+
+    public void MostrarObjetoRevelado(bool visible)
+    {
+        if (objetoAlLeer != null && objetoAlLeer.activeSelf != visible)
+            objetoAlLeer.SetActive(visible);
+    }
+
+    public bool Leido { get; private set; }
 
     public bool CorreoAbierto => ventanaCorreo != null && ventanaCorreo.activeSelf;
 
@@ -103,6 +109,7 @@ public class CorreoLaptopHarold : MonoBehaviour
             CrearVentanaCorreo();
 
         ventanaCorreo.SetActive(true);
+        Leido = true;
         if (!esInforme && sonidoClick != null)
         {
             if (audioCorreo == null)
@@ -114,12 +121,9 @@ public class CorreoLaptopHarold : MonoBehaviour
 
             audioCorreo.PlayOneShot(sonidoClick);
         }
-        if (objetoAlLeer != null) objetoAlLeer.SetActive(true);
+        if (definicionAlLeer == null || definicionAlLeer.IdObjeto != "Llaves")
+            MostrarObjetoRevelado(true);
 
-        if (hud == null)
-            hud = HUDTareasMundo1.Instance;
-        if (!esInforme && hud != null && referenciaFrontal == null)
-            hud.MarcarTareaCompletada(TareaCorreo);
     }
 
     public void CerrarCorreo()

@@ -1776,7 +1776,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 618905270809448343, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_Name
-      value: Salida (2)
+      value: Senal2
       objectReference: {fileID: 0}
     - target: {fileID: 6344814645526825180, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2638,7 +2638,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 618905270809448343, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_Name
-      value: Salida (4)
+      value: Senal3
       objectReference: {fileID: 0}
     - target: {fileID: 6344814645526825180, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15635,7 +15635,7 @@ AudioSource:
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
@@ -47249,7 +47249,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 618905270809448343, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_Name
-      value: Salida (8)
+      value: Senal7
       objectReference: {fileID: 0}
     - target: {fileID: 6344814645526825180, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_LocalPosition.x
@@ -64554,7 +64554,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 618905270809448343, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_Name
-      value: Salida (5)
+      value: Senal4
       objectReference: {fileID: 0}
     - target: {fileID: 6344814645526825180, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_LocalPosition.x
@@ -67306,7 +67306,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 618905270809448343, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_Name
-      value: Salida (3)
+      value: Senal9
       objectReference: {fileID: 0}
     - target: {fileID: 6344814645526825180, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_LocalPosition.x
@@ -73255,7 +73255,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 618905270809448343, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_Name
-      value: Salida (1)
+      value: Senal1
       objectReference: {fileID: 0}
     - target: {fileID: 6344814645526825180, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_LocalPosition.x
@@ -82102,7 +82102,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 618905270809448343, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_Name
-      value: Salida (9)
+      value: Senal6
       objectReference: {fileID: 0}
     - target: {fileID: 6344814645526825180, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_LocalPosition.x
@@ -82683,7 +82683,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 618905270809448343, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_Name
-      value: Salida (6)
+      value: Senal8
       objectReference: {fileID: 0}
     - target: {fileID: 6344814645526825180, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_LocalPosition.x
@@ -83428,7 +83428,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 618905270809448343, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_Name
-      value: Salida (7)
+      value: Senal5
       objectReference: {fileID: 0}
     - target: {fileID: 6344814645526825180, guid: a3f3b11520cb082daaf67bb782488633, type: 3}
       propertyPath: m_LocalPosition.x
@@ -84350,13 +84350,13 @@ MonoBehaviour:
   panelSubtitulos: {fileID: 0}
   textoSubtitulos: {fileID: 0}
   tamanoFuenteTituloTareas: 24
-  tamanoFuenteListaTareas: 21
+  tamanoFuenteListaTareas: 19
   tamanoFuenteCordura: 22
   tamanoFuenteSubtitulos: 26
   posicionPanelCordura: {x: 40, y: -94}
   tamanoPanelCordura: {x: 390, y: 78}
   posicionPanelTareas: {x: -40, y: -35}
-  tamanoPanelTareas: {x: 390, y: 150}
+  tamanoPanelTareas: {x: 520, y: 260}
   posicionPanelSubtitulos: {x: 0, y: 156}
   tamanoPanelSubtitulos: {x: 880, y: 104}
   sonidoTareaCompletada: {fileID: 0}
@@ -84389,13 +84389,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GuionNivelHarold
   inventario: {fileID: 1806798682}
-  tareasIniciales:
-  - id: buscar_linterna
-    descripcion: Encuentra la linterna
-    objetoObjetivo: {fileID: 11400000, guid: 6a67f3f02889eb23eaac49a8490ccbb7, type: 2}
-  - id: leer_correo_jefe
-    descripcion: Lee el correo en la laptop
-    objetoObjetivo: {fileID: 0}
+  energia: {fileID: 1227765730}
+  acceso: {fileID: 2390010008}
+  monitorServidores: {fileID: 2390010023}
   dialogos:
   - nombre: Entrada
     lineas:
@@ -84421,8 +84417,7 @@ MonoBehaviour:
       segundosEnPantalla: 4
   - nombre: Fin del acecho
     lineas:
-    - texto: "T\xFA: Ya no oigo esos pasos. Voy a revisar los correos de las computadoras
-        para encontrar la llave maestra."
+    - texto: "Tú: Volvió la luz y ya no oigo esos pasos. Ahora puedo buscar la llave maestra."
       segundosEnPantalla: 4
   - nombre: Correo del jefe
     lineas:
@@ -84431,8 +84426,7 @@ MonoBehaviour:
       segundosEnPantalla: 3.5
   - nombre: Correo de la llave
     lineas:
-    - texto: "T\xFA: Hay una copia de la llave maestra. Voy a buscarla y revisar
-        c\xF3mo funcionan las salidas de emergencia."
+    - texto: "Tú: Hay una copia de la llave maestra. Con la luz encendida podré buscarla con calma."
       segundosEnPantalla: 4
   - nombre: Protocolo de salida
     lineas:
@@ -84635,12 +84629,13 @@ MonoBehaviour:
   radioInicial: 10
   intervaloPatrulla: 10
   velocidadPatrulla: 1.75
-  radioDeteccionInicial: 7
+  radioDeteccionInicial: 10
   velocidadPersecucion: 2.3
   intensidadCamara: 0.23
   danio: 25
   recarga: 4
   distanciaEmpuje: 5
+  superficieNavegacion: {fileID: 0}
   salida1: {fileID: 0}
   salida2: {fileID: 0}
   servidores: {fileID: 0}
@@ -84685,7 +84680,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea219dd58d9c49609a4942c9336c6b4b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CorreoLaptopHarold
-  hud: {fileID: 2390010004}
   objetoAlLeer: {fileID: 0}
   definicionAlLeer: {fileID: 0}
   referenciaFrontal: {fileID: 0}
@@ -84712,7 +84706,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea219dd58d9c49609a4942c9336c6b4b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CorreoLaptopHarold
-  hud: {fileID: 2390010004}
   objetoAlLeer: {fileID: 601977049}
   definicionAlLeer: {fileID: 11400000, guid: 48d0bafcb36cc97d0b501fe52ce24dfa, type: 2}
   referenciaFrontal: {fileID: 868705888}

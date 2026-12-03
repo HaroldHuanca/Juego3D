@@ -197,6 +197,7 @@ public class JugadorRecolectorHarold : MonoBehaviour
         {
             correoAbierto = correoDetectado;
             correoAbierto.Leer();
+            guion?.RegistrarLectura(correoAbierto);
         }
         else if (objetoDetectado != null)
             IntentarRecoger();
@@ -260,6 +261,7 @@ public class JugadorRecolectorHarold : MonoBehaviour
         if (TryGetComponent(out ControladorAcciones acciones))
             acciones.enabled = false;
         ActualizarIndicador(null);
+        guion?.CompletarEscape();
         salidaDetectada.Abrir();
         enabled = false;
     }

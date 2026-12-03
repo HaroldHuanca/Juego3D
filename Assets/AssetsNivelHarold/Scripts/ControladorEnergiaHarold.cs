@@ -10,9 +10,6 @@ public class ControladorEnergiaHarold : MonoBehaviour
     [SerializeField] private AudioClip sonidoInterruptor;
     private AudioSource audioReparacion;
 
-    private const string TareaInicial = "restablecer_energia";
-    private const string TareaSegundoApagon = "energia_persecucion";
-    private string TareaReparar => segundoApagon ? TareaSegundoApagon : TareaInicial;
 
     [SerializeField] private Transform[] puntosEnergia;
     [SerializeField] private ControlLuces iluminacion;
@@ -27,13 +24,16 @@ public class ControladorEnergiaHarold : MonoBehaviour
 
     public IReadOnlyList<Transform> PuntosEnergia => puntosEnergia;
     public bool EnergiaRestablecida => energiaRestablecida;
+    public bool SegundaReparacionCompleta { get; private set; }
+    public bool PrimeraReparacionCompleta => primerPuntoReparado != null;
+    public bool RequiereReparacionDeEmergencia => segundoApagon && !energiaRestablecida && !SegundoAcechoActivo;
 
     private readonly List<Light> lucesApagadas = new();
     private readonly HashSet<Transform> puntosVisitados = new();
     private readonly HashSet<Transform> puntosReparados = new();
-    private const string TareaCortar = "cortar_fuentes_energia";
     private readonly HashSet<Transform> fuentesCortadas = new();
     private bool sabotajeIniciado;
+    public int CantidadFuentesCortadas => fuentesCortadas.Count;
     public bool SegundoAcechoActivo { get; private set; }
     private bool segundoApagon;
     private Transform primerPuntoReparado;
@@ -93,7 +93,6 @@ public class ControladorEnergiaHarold : MonoBehaviour
         energiaRestablecida = false;
         puntosVisitados.Clear();
         ApagarIluminacion();
-        hud.EstablecerTarea(TareaReparar, "Repara un punto de energía pendiente");
         return true;
     }
 
@@ -133,7 +132,6 @@ public class ControladorEnergiaHarold : MonoBehaviour
                 if (entrada.idObjeto == "Llaves")
                 {
                     sabotajeIniciado = true;
-                    hud.EstablecerTarea(TareaCortar, "Desactiva las tres fuentes de energía");
                     guion.ReproducirDialogo(GuionNivelHarold.Momento.SabotajeDisponible);
                     break;
                 }
@@ -162,7 +160,6 @@ public class ControladorEnergiaHarold : MonoBehaviour
         if (fuentesCortadas.Count != puntosEnergia.Length)
             return;
 
-        hud.MarcarTareaCompletada(TareaCortar);
         panelReparacion.SetActive(false);
         SegundoAcechoActivo = true;
         energiaRestablecida = false;
@@ -218,7 +215,6 @@ public class ControladorEnergiaHarold : MonoBehaviour
         {
             if (puntosVisitados.Count == 1)
             {
-                hud.EstablecerTarea(TareaReparar, "Restablece la energía con la caja de herramientas");
                 guion.ReproducirDialogo(GuionNivelHarold.Momento.PuntoDeEnergia);
             }
         }
@@ -298,13 +294,13 @@ public class ControladorEnergiaHarold : MonoBehaviour
     {
         audioReparacion?.Stop();
         puntosReparados.Add(puntoEnReparacion);
-        if (!segundoApagon) primerPuntoReparado = puntoEnReparacion;
+        if (segundoApagon) SegundaReparacionCompleta = true;
+        else primerPuntoReparado = puntoEnReparacion;
         puntoEnReparacion = null;
         herramientaEnUso = null;
         energiaRestablecida = true;
         panelReparacion.SetActive(false);
         RestaurarIluminacion();
-        hud.MarcarTareaCompletada(TareaReparar);
         guion.ReproducirDialogo(segundoApagon ? GuionNivelHarold.Momento.SegundaReparacion :
             GuionNivelHarold.Momento.PrimeraReparacion);
     }
@@ -319,14 +315,13 @@ public class ControladorEnergiaHarold : MonoBehaviour
         puntosReparados.Clear();
         if (primerPuntoReparado != null) puntosReparados.Add(primerPuntoReparado);
         segundoApagon = false;
+        SegundaReparacionCompleta = false;
         sabotajeIniciado = false;
         SegundoAcechoActivo = false;
         fuentesCortadas.Clear();
-        hud.QuitarTarea(TareaCortar);
         energiaRestablecida = true;
         panelReparacion.SetActive(false);
         if (apagonActivo) RestaurarIluminacion();
-        hud.QuitarTarea(TareaSegundoApagon);
     }
 
     private void RestaurarIluminacion()
