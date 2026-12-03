@@ -1,10 +1,10 @@
 # Brazos en primera persona
 
-La escena `Assets/Scenes/SampleScene.unity` usa el rig PSX First Person Arms de Drillimpact. El modelo y las dos texturas están en `Assets/Art/FirstPersonArms`. La procedencia y licencia CC0 están en `ORIGEN.md`.
+La escena `Assets/Final/Escenas/TiendaFinal.unity` usa el rig PSX First Person Arms de Drillimpact. El modelo y las dos texturas están en `Assets/Art/FirstPersonArms`. La procedencia y licencia CC0 están en `ORIGEN.md`.
 
 ## Uso
 
-- Abre SampleScene y entra en Play Mode: solo se muestran los brazos del jugador.
+- Abre TiendaFinal y entra en Play Mode: solo se muestran los brazos del jugador.
 - Mira un objeto con `ObjetoRecogible` y pulsa **E**. Se reproduce `grab.R`; el objeto se desactiva cuando llega el momento de contacto, siempre que continúe delante del jugador y a menos de 1,8 metros.
 - Mira una puerta física con `Rigidbody` dinámico y `HingeJoint`, y pulsa **E** para empujar con `push.R`. Caminar contra las puertas también activa el gesto y conserva el empuje físico anterior.
 - Mientras se ejecuta una animación no se inicia otra interacción.
@@ -21,7 +21,7 @@ El Animator tiene `Reposo` (`relax`), `Recoger` (`grab.R`) y `Empujar` (`push.R`
 
 Para usar guantes, cambia el material del SkinnedMeshRenderer del rig a `arms_gloves_01.mat`. Las texturas usan filtro Point y materiales URP Lit.
 
-Los brazos se renderizan con una cámara Overlay URP en la capa `BrazosFPS`, con profundidad limpia y sin sombras. El escenario excluye esa capa. El rig sigue a la cámara en LateUpdate y conserva sus proporciones pese a la escala no uniforme de la cápsula original. Ajusta la posición local de `Rig de brazos` bajo `BrazosFPS` para cambiar el encuadre.
+Los brazos usan una cámara Overlay URP con profundidad limpia. Su renderer `Brazos_Renderer` dibuja la capa `BrazosFPS`. La cámara incluye el escenario en el cálculo de sombras para que el techo y los árboles puedan tapar la luz que llega a las manos. El rig sigue a la cámara en LateUpdate y conserva sus proporciones pese a la escala no uniforme de la cápsula original. Ajusta la posición local de `Rig de brazos` bajo `BrazosFPS` para cambiar el encuadre.
 
 ## Volver a configurar
 

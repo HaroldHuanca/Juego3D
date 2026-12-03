@@ -11,20 +11,26 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class TiendaIluminacionSetup
 {
-    private const string ScenePath = "Assets/Scenes/SampleScene.unity";
-    private const string SettingsPath = "Assets/Settings/TiendaGI.lighting";
+    private const string ScenePath = "Assets/Final/Escenas/TiendaFinal.unity";
+    private const string SettingsPath = "Assets/Final/Escenas/TiendaFinal/TiendaGI.lighting";
     private const string ModelPath = "Assets/6twelve/Models/6twelve.fbx";
     private const string ProbeName = "Probes GI tienda";
     private const string PendingKey = "TiendaGI.BakePending";
+    private const string FailureKey = "TiendaGI.BakeFailure";
     private static readonly string RequestPath = Path.GetFullPath("Library/TiendaGI.request");
+    private static readonly string SavedSceneRequestPath = Path.GetFullPath("Library/TiendaGI-saved-scene.request");
     private static readonly string StatusPath = Path.GetFullPath("Library/TiendaGI-status.txt");
     private static double nextCheck;
     private static string lastStatus;
+    private static double stoppedSince = -1;
+    private static bool checkedPreviousStatus;
 
     static TiendaIluminacionSetup()
     {
         EditorApplication.update += ProcessRequest;
         Lightmapping.bakeCompleted += BakeCompleted;
+        Lightmapping.bakeCancelled += BakeCancelled;
+        Application.logMessageReceived += CaptureBakeFailure;
     }
 
     private static void Status(string message)
@@ -39,7 +45,9 @@ public static class TiendaIluminacionSetup
     {
         if (EditorApplication.timeSinceStartup < nextCheck) return;
         nextCheck = EditorApplication.timeSinceStartup + 2;
-        if (!File.Exists(RequestPath)) return;
+        MonitorBake();
+        bool useSavedScene = File.Exists(SavedSceneRequestPath);
+        if (!useSavedScene && !File.Exists(RequestPath)) return;
         if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
         if (EditorApplication.isPlayingOrWillChangePlaymode)
         {
@@ -49,12 +57,22 @@ public static class TiendaIluminacionSetup
         if (Lightmapping.isRunning) return;
         if (SceneManager.GetActiveScene().path != ScenePath)
         {
-            Status("ESPERANDO: abrir Assets/Scenes/SampleScene.unity.");
+            Status("ESPERANDO: abrir Assets/Final/Escenas/TiendaFinal.unity.");
+            return;
+        }
+        if (useSavedScene && (SceneManager.sceneCount != 1 || SceneManager.GetActiveScene().isDirty))
+        {
+            Status("ESPERANDO: guardar los cambios de la escena y mantener solo la tienda abierta antes de hornear.");
             return;
         }
         // Consume the explicit one-shot request. Never repeat a bake after a compile.
         File.Delete(RequestPath);
-        try { PrepararYHornear(); }
+        if (useSavedScene) File.Delete(SavedSceneRequestPath);
+        try
+        {
+            if (useSavedScene) EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            PrepararYHornear();
+        }
         catch (Exception exception)
         {
             SessionState.SetBool(PendingKey, false);
@@ -66,14 +84,80 @@ public static class TiendaIluminacionSetup
     [MenuItem("Tools/Videojuego/Iluminacion/Preparar y hornear tienda")]
     public static void PrepararYHornear()
     {
-        Preparar();
-        SessionState.SetBool(PendingKey, true);
-        Status("HORNEANDO: calculando luz directa, rebotes y probes. Esperar a la finalizacion.");
-        if (!Lightmapping.BakeAsync())
+        try
+        {
+            Preparar();
+            SessionState.SetString(FailureKey, "");
+            SessionState.SetBool(PendingKey, true);
+            stoppedSince = -1;
+            Status("HORNEANDO: " + Lightmapping.lightingSettings.lightmapper +
+                "; calculando rebotes y probes. Esperar a la finalizacion.");
+            if (!Lightmapping.BakeAsync())
+                throw new InvalidOperationException("Unity no pudo iniciar el horneado. Revisar Lighting y consola.");
+        }
+        catch (Exception exception)
         {
             SessionState.SetBool(PendingKey, false);
-            throw new InvalidOperationException("Unity no pudo iniciar el horneado. Revisar la consola y la ventana Lighting.");
+            Status("ERROR: " + exception.Message);
+            Debug.LogException(exception);
         }
+    }
+
+    private static void CaptureBakeFailure(string message, string stackTrace, LogType type)
+    {
+        if (!SessionState.GetBool(PendingKey, false)) return;
+        // Preserve native baker failures instead of replacing them with a generic 'no lightmaps' message.
+        if (message.IndexOf("Light baking failed", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            message.IndexOf("LightBaker process failed", StringComparison.OrdinalIgnoreCase) >= 0)
+            SessionState.SetString(FailureKey, message);
+    }
+
+    private static void BakeCancelled()
+    {
+        if (!SessionState.GetBool(PendingKey, false)) return;
+        SessionState.SetBool(PendingKey, false);
+        stoppedSince = -1;
+        string failure = SessionState.GetString(FailureKey, "");
+        Status(string.IsNullOrEmpty(failure) ? "CANCELADO: el horneado no se completo." : "ERROR: " + failure);
+    }
+
+    private static void MonitorBake()
+    {
+        if (!checkedPreviousStatus)
+        {
+            checkedPreviousStatus = true;
+            if (!SessionState.GetBool(PendingKey, false) && !Lightmapping.isRunning && File.Exists(StatusPath))
+            {
+                string previous = File.ReadAllText(StatusPath);
+                if (previous.Split('\n').Skip(1).Any(line => line.StartsWith("HORNEANDO:", StringComparison.Ordinal)))
+                    Status("INTERRUMPIDO: el estado anterior decia HORNEANDO, pero Unity no tiene un horneado activo. No hay exito confirmado.");
+            }
+        }
+        if (!SessionState.GetBool(PendingKey, false)) return;
+        if (Lightmapping.isRunning)
+        {
+            stoppedSince = -1;
+            return;
+        }
+        // Allow completion/import callbacks to run before reporting an interrupted job.
+        if (stoppedSince < 0) stoppedSince = EditorApplication.timeSinceStartup;
+        if (EditorApplication.timeSinceStartup - stoppedSince < 5) return;
+        SessionState.SetBool(PendingKey, false);
+        string failure = SessionState.GetString(FailureKey, "");
+        Status(string.IsNullOrEmpty(failure)
+            ? "INTERRUMPIDO: Unity detuvo el horneado sin confirmar su finalizacion. Revisar consola y volver a intentar."
+            : "ERROR: " + failure);
+    }
+
+    [MenuItem("Tools/Videojuego/Iluminacion/Diagnosticar estado del horneado")]
+    public static void Diagnosticar()
+    {
+        int maps = LightmapSettings.lightmaps.Count(m => m != null && m.lightmapColor != null);
+        int probes = LightmapSettings.lightProbes != null ? LightmapSettings.lightProbes.count : 0;
+        Debug.Log("TIENDA_GI_DIAGNOSTICO: activo=" + Lightmapping.isRunning +
+            "; progreso=" + Lightmapping.buildProgress.ToString("P0") + "; lightmaps=" + maps + "; probes=" + probes +
+            "; ultimo fallo=" + SessionState.GetString(FailureKey, "ninguno registrado en esta sesion"));
+        EditorApplication.ExecuteMenuItem("Window/Rendering/Lighting");
     }
 
     [MenuItem("Tools/Videojuego/Iluminacion/Preparar tienda sin hornear")]
@@ -83,15 +167,16 @@ public static class TiendaIluminacionSetup
         if (EditorApplication.isPlayingOrWillChangePlaymode || Lightmapping.isRunning)
             throw new InvalidOperationException("Preparar la iluminacion fuera de Play y sin otro horneado activo.");
         if (scene.path != ScenePath)
-            throw new InvalidOperationException("Abrir SampleScene antes de preparar la tienda.");
+            throw new InvalidOperationException("Abrir TiendaFinal antes de preparar la tienda.");
         if (SceneManager.sceneCount != 1)
-            throw new InvalidOperationException("Mantener solo SampleScene abierta para no hornear escenas aditivas por accidente.");
+            throw new InvalidOperationException("Mantener solo TiendaFinal abierta para no hornear escenas aditivas por accidente.");
         var lights = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Light>(true))
             .Where(l => l.name.StartsWith("LuzTienda", StringComparison.Ordinal)).ToArray();
         if (lights.Length == 0) throw new InvalidOperationException("No se encontraron las luces LuzTienda.");
 
         // Model UV2 is needed for a separate, non-overlapping lightmap atlas.
         var importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
+        if (importer == null) throw new InvalidOperationException("No se encontro el importador del modelo " + ModelPath);
         if (!importer.generateSecondaryUV)
         {
             importer.generateSecondaryUV = true;
@@ -104,13 +189,11 @@ public static class TiendaIluminacionSetup
             settings = new LightingSettings { name = "TiendaGI" };
             AssetDatabase.CreateAsset(settings, SettingsPath);
         }
-        // Unity 6 keeps manual baking as a serialized workflow setting.
-        var serializedSettings = new SerializedObject(settings);
-        serializedSettings.FindProperty("m_GIWorkflowMode").intValue = 1;
-        serializedSettings.ApplyModifiedPropertiesWithoutUndo();
+        // Unity 6000.5 no longer exposes the old m_GIWorkflowMode serialized field.
+        // Auto Generate was removed; manual baking is started explicitly by BakeAsync below.
         settings.bakedGI = true;
         settings.realtimeGI = false;
-        settings.lightmapper = LightingSettings.Lightmapper.ProgressiveCPU;
+        // Keep the CPU/GPU backend selected by the user in the Lighting window.
         settings.mixedBakeMode = MixedLightingMode.IndirectOnly;
         settings.directionalityMode = LightmapsMode.CombinedDirectional;
         settings.lightmapResolution = 16;
@@ -134,10 +217,6 @@ public static class TiendaIluminacionSetup
             room.Encapsulate(light.transform.position);
             Undo.RecordObject(light, "Preparar luces mixtas tienda");
             light.lightmapBakeType = LightmapBakeType.Mixed;
-            light.bounceIntensity = 1;
-            light.color = new Color(0.98f, 1f, 0.99f);
-            light.useColorTemperature = true;
-            light.colorTemperature = 6500;
             PrefabUtility.RecordPrefabInstancePropertyModifications(light);
         }
         room.Expand(new Vector3(6, 6, 7));
@@ -145,8 +224,9 @@ public static class TiendaIluminacionSetup
         int geometry = 0;
         foreach (var renderer in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshRenderer>(true)))
         {
-            string source = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(renderer.gameObject);
-            if (source != ModelPath) continue;
+            // Unpack conserva la malla importada aunque se pierda el vínculo con el prefab.
+            if (!renderer.TryGetComponent<MeshFilter>(out var filter) || filter.sharedMesh == null ||
+                AssetDatabase.GetAssetPath(filter.sharedMesh) != ModelPath) continue;
             bool moving = renderer.GetComponentInParent<Rigidbody>() != null ||
                 renderer.name.IndexOf("door", StringComparison.OrdinalIgnoreCase) >= 0 &&
                 renderer.name.IndexOf("frame", StringComparison.OrdinalIgnoreCase) < 0;
@@ -222,6 +302,12 @@ public static class TiendaIluminacionSetup
     {
         if (!SessionState.GetBool(PendingKey, false)) return;
         SessionState.SetBool(PendingKey, false);
+        string failure = SessionState.GetString(FailureKey, "");
+        if (!string.IsNullOrEmpty(failure))
+        {
+            Status("ERROR: " + failure);
+            return;
+        }
         int maps = LightmapSettings.lightmaps.Count(m => m != null && m.lightmapColor != null);
         int probes = LightmapSettings.lightProbes != null ? LightmapSettings.lightProbes.count : 0;
         if (maps == 0 || probes == 0)
@@ -232,7 +318,7 @@ public static class TiendaIluminacionSetup
         var scene = SceneManager.GetSceneByPath(ScenePath);
         if (!scene.IsValid() || !scene.isLoaded)
         {
-            Status("ERROR: SampleScene no esta cargada para verificar el resultado.");
+            Status("ERROR: TiendaFinal no esta cargada para verificar el resultado.");
             return;
         }
         int surfaces = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshRenderer>(true))

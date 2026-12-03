@@ -1,0 +1,13 @@
+NorthForgeLabs Service Division • customer licence 1.0
+
+This download combines credited third-party CC0 source material and NorthForgeLabs additions. The same terms apply to the free sampler.
+
+Third-party geometry, photographs and surface data
+
+The credited artists supplied the original source models through Poly Haven and, where listed, OpenGameArt. Other models identified as studio fabrication were built by NorthForgeLabs. Additional credited materials come from Poly Haven and ambientCG. These works were made available for free under CC0 1.0 Universal. You keep all rights already granted by CC0, including the right to obtain, adapt and redistribute those source components for any purpose. The following studio terms apply only to NorthForgeLabs contributions. Provenance.json lists individual creators, exact source URLs, acquisition dates and hashes. CC0 information: https://creativecommons.org/publicdomain/zero/1.0/
+
+NorthForgeLabs contributions
+
+NorthForgeLabs grants the recipient, including its project team and contractors working on its behalf, a perpetual, worldwide, nonexclusive, royalty-free licence to use, modify and incorporate the supplied studio-authored model adaptations, pixel treatments, fictional plates, scripts, scenes, documentation and sound effects in commercial and noncommercial games, films, applications and other creative projects. You may distribute those projects and provide project files to collaborators or a commissioning client. Attribution to NorthForgeLabs is optional. Redistributing or selling the studio contributions as a standalone asset, template, sound, sample or competing library requires separate permission. These terms place no additional restriction on any underlying CC0 component.
+
+The Barlow Condensed and IBM Plex Mono fonts retain their respective SIL Open Font Licenses and copyright notices in Godot/Showroom/Fonts. NorthForgeLabs retains its studio name and mark. The mark may remain in the supplied showroom. No trademark licence or endorsement from any third-party manufacturer is offered. These game assets are supplied as-is.

@@ -1,0 +1,149 @@
+{
+ "M_FloorPlate_A": {
+  "base_color_texture": "T_FloorPlate_A.png",
+  "normal_texture": "T_FloorPlate_A_n.png",
+  "metallic": 0.5,
+  "roughness": 0.65,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_GlassDirty": {
+  "base_color_texture": null,
+  "normal_texture": null,
+  "metallic": 0.0,
+  "roughness": 0.2,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_Hazard": {
+  "base_color_texture": "T_HazardStripe.png",
+  "normal_texture": "T_HazardStripe_n.png",
+  "metallic": 0.2,
+  "roughness": 0.75,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_LabelText": {
+  "base_color_texture": null,
+  "normal_texture": null,
+  "metallic": 0.0,
+  "roughness": 0.5,
+  "emission_rgb": [
+   1.0,
+   0.85,
+   0.2
+  ],
+  "emission_strength": 8.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_LightGlass": {
+  "base_color_texture": null,
+  "normal_texture": null,
+  "metallic": 0.0,
+  "roughness": 0.3,
+  "emission_rgb": [
+   1.0,
+   0.62,
+   0.28
+  ],
+  "emission_strength": 8.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_PaintGreyBeige": {
+  "base_color_texture": "T_PaintGreyBeige.png",
+  "normal_texture": "T_PaintGreyBeige_n.png",
+  "metallic": 0.2,
+  "roughness": 0.75,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_PaintOlive_A": {
+  "base_color_texture": "T_PaintOlive_A.png",
+  "normal_texture": "T_PaintOlive_A_n.png",
+  "metallic": 0.2,
+  "roughness": 0.75,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_PaintOlive_B_Rusted": {
+  "base_color_texture": "T_PaintOlive_B_Rusted.png",
+  "normal_texture": "T_PaintOlive_B_Rusted_n.png",
+  "metallic": 0.2,
+  "roughness": 0.8,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_PaintOlive_Dark": {
+  "base_color_texture": "T_PaintOlive_Dark.png",
+  "normal_texture": "T_PaintOlive_Dark_n.png",
+  "metallic": 0.2,
+  "roughness": 0.75,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_PaintRed": {
+  "base_color_texture": "T_PaintRed_Chipped.png",
+  "normal_texture": "T_PaintRed_Chipped_n.png",
+  "metallic": 0.2,
+  "roughness": 0.7,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_Rubber": {
+  "base_color_texture": "T_RubberBlack.png",
+  "normal_texture": "T_RubberBlack_n.png",
+  "metallic": 0.0,
+  "roughness": 0.9,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_Rust_A": {
+  "base_color_texture": "T_Rust_A.png",
+  "normal_texture": "T_Rust_A_n.png",
+  "metallic": 0.3,
+  "roughness": 0.9,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_Rust_B": {
+  "base_color_texture": "T_Rust_B.png",
+  "normal_texture": "T_Rust_B_n.png",
+  "metallic": 0.3,
+  "roughness": 0.9,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_SteelCorroded": {
+  "base_color_texture": "T_SteelCorroded.png",
+  "normal_texture": "T_SteelCorroded_n.png",
+  "metallic": 0.6,
+  "roughness": 0.6,
+  "emission_rgb": null,
+  "emission_strength": 0.0,
+  "texture_filter": "point / nearest"
+ },
+ "M_WarnGlass": {
+  "base_color_texture": null,
+  "normal_texture": null,
+  "metallic": 0.0,
+  "roughness": 0.3,
+  "emission_rgb": [
+   1.0,
+   0.06,
+   0.03
+  ],
+  "emission_strength": 8.0,
+  "texture_filter": "point / nearest"
+ }
+}
