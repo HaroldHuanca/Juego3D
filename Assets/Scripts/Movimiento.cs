@@ -35,6 +35,10 @@ public class PlayerMovement : MonoBehaviour
     public float Gravedad = -9.81f;
     public float FuerzaSalto = 1.5f;
 
+    [Header("Escaleras")]
+    [Min(0.1f)] public float VelocidadEscalera = 2f;
+    [Range(0f, 1f)] public float FactorHorizontalEscalera = 0.5f;
+
     private CharacterController controller;
     private Vector3 velocidadVertical;
     private BrazosPrimeraPersona brazos;
@@ -48,6 +52,8 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 centroZonaCaja;
     private float mitadZonaCajaX = 1.65f;
     private float mitadZonaCajaZ = 2.2f;
+    private EscaleraTrepable escaleraActual;
+    private Transform camaraJugador;
 
     public event Action<float, float> OnEstaminaCambiada;
 
@@ -59,6 +65,7 @@ public class PlayerMovement : MonoBehaviour
     public float DistanciaCaminada { get; private set; }
     public bool EnSuelo => controller != null && controller.isGrounded;
     public bool Esprintando { get; private set; }
+    public bool EnEscalera => escaleraActual != null;
 
     void Start()
     {
@@ -89,10 +96,14 @@ public class PlayerMovement : MonoBehaviour
         if (TryGetComponent<CapsuleCollider>(out var capsulaExtra)) capsulaExtra.enabled = false;
         var interaccion = GetComponentInChildren<InteraccionJugador>();
         brazos = interaccion != null ? interaccion.brazos : GetComponentInChildren<BrazosPrimeraPersona>();
+        var camara = GetComponentInChildren<Camera>();
+        camaraJugador = camara != null ? camara.transform : null;
     }
 
     void Update()
     {
+        if (enganchando) return;
+
         // Detectar si el personaje está en el suelo
         bool enSuelo = controller.isGrounded;
 
@@ -149,21 +160,42 @@ public class PlayerMovement : MonoBehaviour
             ? movimiento.normalized * nuevaRapidez
             : Vector3.zero;
 
-        // Salto
-        if (Keyboard.current != null &&
-            Keyboard.current.spaceKey.wasPressedThisFrame &&
-            enSuelo)
+        Vector3 horizontalFrame = velocidadHorizontal;
+        if (escaleraActual != null && !escaleraActual.Toca(controller.bounds)) escaleraActual = null;
+        if (escaleraActual != null)
         {
-            velocidadVertical.y = Mathf.Sqrt(
-                FuerzaSalto * -2f * Gravedad
-            );
+            // En la escalera no hay gravedad: W sube (o baja si se mira hacia abajo) y S lo contrario.
+            float direccion = vertical;
+            if (camaraJugador != null && camaraJugador.forward.y < -0.35f) direccion = -vertical;
+            float velocidadY = direccion * VelocidadEscalera;
+            float pies = transform.position.y + controller.center.y - controller.height * 0.5f;
+            if (velocidadY > 0f && pies >= escaleraActual.AlturaSalida) velocidadY = 0f;
+            // Abajo y ya en el suelo: bajar equivale a caminar para soltarse de la escalera.
+            if (velocidadY < 0f && enSuelo) velocidadY = 0f;
+            velocidadVertical.y = velocidadY;
+            // Mientras sube o baja no se desplaza: así no se engancha en los rieles ni se sale de la zona.
+            horizontalFrame = Mathf.Approximately(velocidadY, 0f)
+                ? horizontalFrame * FactorHorizontalEscalera
+                : Vector3.zero;
+        }
+        else
+        {
+            // Salto
+            if (Keyboard.current != null &&
+                Keyboard.current.spaceKey.wasPressedThisFrame &&
+                enSuelo)
+            {
+                velocidadVertical.y = Mathf.Sqrt(
+                    FuerzaSalto * -2f * Gravedad
+                );
+            }
+
+            // Gravedad
+            velocidadVertical.y += Gravedad * Time.deltaTime;
         }
 
-        // Gravedad
-        velocidadVertical.y += Gravedad * Time.deltaTime;
-
         Vector3 antes = transform.position;
-        controller.Move((velocidadHorizontal + velocidadVertical) * Time.deltaTime);
+        controller.Move((horizontalFrame + velocidadVertical) * Time.deltaTime);
 
         if (limiteZonaCajaActivo)
         {
@@ -189,8 +221,56 @@ public class PlayerMovement : MonoBehaviour
         if (enSuelo && controller.isGrounded) DistanciaCaminada += desplazamiento.magnitude;
     }
 
+    // Lleva al jugador suavemente hasta quedar con los pies en 'posicionPies' y lo deja
+    // agarrado a la escalera (sin gravedad) para que baje con S o mirando abajo con W.
+    public void EngancharEscalera(EscaleraTrepable escalera, Vector3 posicionPies, float duracion = 0.45f)
+    {
+        if (escalera == null || enganchando) return;
+        StartCoroutine(RutinaEnganche(escalera, posicionPies, duracion));
+    }
+
+    private bool enganchando;
+
+    private System.Collections.IEnumerator RutinaEnganche(EscaleraTrepable escalera, Vector3 posicionPies, float duracion)
+    {
+        enganchando = true;
+        velocidadHorizontal = Vector3.zero;
+        velocidadVertical = Vector3.zero;
+        Vector3 inicio = transform.position;
+        // Posición del transform para que los pies (base de la cápsula) queden en el punto.
+        Vector3 destino = posicionPies - Vector3.up * (controller.center.y - controller.height * 0.5f);
+        controller.enabled = false;
+        for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.05f, duracion))
+        {
+            Vector3 p = Vector3.Lerp(inicio, destino, Mathf.SmoothStep(0f, 1f, t));
+            // Un pequeño arco hacia arriba para pasar por encima del borde.
+            p.y += Mathf.Sin(t * Mathf.PI) * 0.25f;
+            transform.position = p;
+            yield return null;
+        }
+        transform.position = destino;
+        controller.enabled = true;
+        escaleraActual = escalera;
+        enganchando = false;
+    }
+
+    public void EntrarEscalera(EscaleraTrepable escalera)
+    {
+        if (escaleraActual == escalera) return;
+        escaleraActual = escalera;
+        velocidadVertical = Vector3.zero;
+    }
+
+    public void SalirEscalera(EscaleraTrepable escalera)
+    {
+        if (escaleraActual == escalera) escaleraActual = null;
+    }
+
     private void OnDisable()
     {
+        if (enganchando && controller != null) controller.enabled = true;
+        enganchando = false;
+        escaleraActual = null;
         velocidadHorizontal = Vector3.zero;
         VelocidadHorizontalActual = 0f;
         Esprintando = false;
