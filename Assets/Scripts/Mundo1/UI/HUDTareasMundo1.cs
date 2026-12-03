@@ -94,18 +94,18 @@ namespace Mundo1.UI
         [Tooltip("Sonido al registrar una nueva tarea. Si está vacío, genera un click procedural.")]
         [SerializeField] private AudioClip sonidoNuevaTarea;
 
-        [Range(0f, 1f)] public float volumenSFX = 0.85f;
+        [Range(0f, 1f)] public float volumenSFX = 0.95f;
 
         [Header("--- AUDIO: MÚSICA DE FONDO / AMBIENTE ---")]
         [Tooltip("Pista de música ambiental de fondo.")]
         [SerializeField] private AudioClip musicaFondo;
-        [Range(0f, 1f)] public float volumenMusica = 0.40f;
+        [Range(0f, 1f)] public float volumenMusica = 0.56f;
         public bool reproducirMusicaAlIniciar = true;
 
         [Header("--- AUDIO: SIMULACIÓN DE HABLA (BLIPS / BITS DE VOZ) ---")]
         [Tooltip("Sonido corto tipo 'blip / bit' para simular voz durante los subtítulos. Si está vacío, genera blips analógicos cálidos automáticamente.")]
         [SerializeField] private AudioClip sonidoHablaBlip;
-        [Range(0f, 1f)] public float volumenBlipHabla = 0.55f;
+        [Range(0f, 1f)] public float volumenBlipHabla = 0.80f;
 
         [Tooltip("¿Activar aparición letra por letra con sonido tipo máquina de escribir / retro RPG?")]
         public bool usarEfectoMecanografia = true;
@@ -663,7 +663,7 @@ namespace Mundo1.UI
             audioSourceMusica.playOnAwake = false;
             audioSourceMusica.loop = true;
             audioSourceMusica.spatialBlend = 0f;
-            audioSourceMusica.volume = volumenMusica;
+            audioSourceMusica.volume = volumenMusica * ConfiguracionJuego.FactorMusica;
 
             audioSourceHabla.playOnAwake = false;
             audioSourceHabla.spatialBlend = 0f;
@@ -673,14 +673,14 @@ namespace Mundo1.UI
         {
             if (audioSourceSFX == null) return;
             AudioClip clip = sonidoTareaCompletada != null ? sonidoTareaCompletada : clipChimeProcedural;
-            if (clip != null) audioSourceSFX.PlayOneShot(clip, volumenSFX);
+            if (clip != null) audioSourceSFX.PlayOneShot(clip, volumenSFX * ConfiguracionJuego.FactorEfectos);
         }
 
         public void ReproducirSonidoNuevaTarea()
         {
             if (audioSourceSFX == null) return;
             AudioClip clip = sonidoNuevaTarea != null ? sonidoNuevaTarea : clipNuevaTareaProcedural;
-            if (clip != null) audioSourceSFX.PlayOneShot(clip, volumenSFX * 0.75f);
+            if (clip != null) audioSourceSFX.PlayOneShot(clip, volumenSFX * 0.75f * ConfiguracionJuego.FactorEfectos);
         }
 
         private void ReproducirBlipHabla()
@@ -691,7 +691,7 @@ namespace Mundo1.UI
 
             float pitchOffset = UnityEngine.Random.Range(-variacionTonoHabla, variacionTonoHabla);
             audioSourceHabla.pitch = Mathf.Clamp(tonoBaseHabla + pitchOffset, 0.4f, 2.2f);
-            audioSourceHabla.PlayOneShot(clip, volumenBlipHabla);
+            audioSourceHabla.PlayOneShot(clip, volumenBlipHabla * ConfiguracionJuego.FactorEfectos);
         }
 
         public void ReproducirMusica(AudioClip nuevaMusica = null, float volumen = -1f)
@@ -703,7 +703,7 @@ namespace Mundo1.UI
             if (musicaFondo != null)
             {
                 audioSourceMusica.clip = musicaFondo;
-                audioSourceMusica.volume = volumenMusica;
+                audioSourceMusica.volume = volumenMusica * ConfiguracionJuego.FactorMusica;
                 if (!audioSourceMusica.isPlaying) audioSourceMusica.Play();
             }
         }
@@ -717,7 +717,7 @@ namespace Mundo1.UI
                 audioSourceMusica.Play();
             }
             if (rutinaFadeMusica != null) StopCoroutine(rutinaFadeMusica);
-            rutinaFadeMusica = StartCoroutine(RutinaFadeMusica(Mathf.Clamp01(volumenObjetivo), Mathf.Max(0.1f, duracion)));
+            rutinaFadeMusica = StartCoroutine(RutinaFadeMusica(Mathf.Clamp01(volumenObjetivo) * ConfiguracionJuego.FactorMusica, Mathf.Max(0.1f, duracion)));
         }
 
         public void DetenerMusica(float tiempoFade = 1f)
@@ -822,7 +822,7 @@ namespace Mundo1.UI
                     float t = i / (float)sr;
                     float freq = 360f + (1f - (t / dur)) * 60f;
                     float env = Mathf.Pow(1f - (t / dur), 2.2f);
-                    samples[i] = Mathf.Sin(2f * Mathf.PI * freq * t) * env * 0.35f;
+                    samples[i] = Mathf.Sin(2f * Mathf.PI * freq * t) * env * 0.55f;
                 }
                 clipBlipProcedural = AudioClip.Create("Blip_Habla_Procedural", count, 1, sr, false);
                 clipBlipProcedural.SetData(samples, 0);

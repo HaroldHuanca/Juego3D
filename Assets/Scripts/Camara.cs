@@ -56,6 +56,9 @@ public class Camara : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
+        Sensibilidad = ConfiguracionJuego.SensibilidadRaton;
+        BalanceoActivo = ConfiguracionJuego.BalanceoCamara;
+
         if (Player == null)
         {
             Player = transform.parent;

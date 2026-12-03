@@ -101,9 +101,10 @@ public class RetroCameraOverlay : MonoBehaviour
     [SerializeField] private bool mostrarVisorCentral = true;
     [SerializeField] private bool mostrarEsquinas = true;
     [SerializeField] private Vector2 posicionRec = new Vector2(40f, -125f);
+    [SerializeField] private bool estiloDeadChannelUI = true;
 
-    [SerializeField] private Color colorTextos = new Color(0.95f, 0.95f, 0.95f, 1f);
-    [SerializeField] private Color colorRec = new Color(0.95f, 0.12f, 0.12f, 1f);
+    [SerializeField] private Color colorTextos = new Color(0.925f, 0.922f, 0.886f, 1f);
+    [SerializeField] private Color colorRec = new Color(0.90f, 0.15f, 0.17f, 1f);
 
     [Header("Efectos de Audio Opcionales")]
     [SerializeField] private AudioClip sonidoEncender;
@@ -128,6 +129,11 @@ public class RetroCameraOverlay : MonoBehaviour
     [SerializeField] private RawImage imagenRuidoEstatico;
     [SerializeField] private RawImage imagenBarraTracking;
     [SerializeField] private RectTransform rectBarraTracking;
+    [SerializeField] private RawImage iconoRecRaw;
+    [SerializeField] private RawImage iconoPlayRaw;
+    [SerializeField] private RawImage iconoCamaraRaw;
+    [SerializeField] private RawImage iconoBateriaRaw;
+    [SerializeField] private RawImage imagenSinSenal;
     [SerializeField] private GameObject objetoVisor;
     [SerializeField] private GameObject objetoEsquinas;
 
@@ -150,6 +156,17 @@ public class RetroCameraOverlay : MonoBehaviour
     private Texture2D texturaScanlines;
     private Texture2D texturaVineta;
     private Texture2D texturaTracking;
+    private Texture2D texIconRec;
+    private Texture2D texIconPlay;
+    private Texture2D texIconCamara;
+    private Texture2D texIconBateriaFull;
+    private Texture2D texIconBateriaLow;
+    private Texture2D texSinSenal;
+    private bool texturasRuidoSonAssets;
+    private bool texturaScanlinesEsAsset;
+    private bool texturaTrackingEsAsset;
+    private Font fuenteTerminalCache;
+    private Coroutine rutinaSinSenal;
     private AudioSource audioSource;
     private AudioSource audioSourceInterferencia;
     private Coroutine transicionRutina;
@@ -181,17 +198,23 @@ public class RetroCameraOverlay : MonoBehaviour
 
         nivelBateriaActual = nivelBateriaInicial;
 
+        // Aplicar preferencias guardadas antes de construir o ajustar el visor.
+        AplicarPreferenciasUsuario();
+
         // Normalizar parámetros nítidos (limpia valores viejos excesivos de versiones anteriores)
         NormalizarParametrosNitidos();
 
         AsegurarAudioSource();
         AsegurarTexturasProcedurales();
 
-        // Si la UI no fue armada previamente, se autoconstruye
-        if (panelHUD == null)
+        // Si la UI no fue armada previamente o aún no tiene el estilo DeadChannel_UI, se reconstruye
+        if (panelHUD == null || (estiloDeadChannelUI && iconoRecRaw == null))
         {
             ConstruirUIProcedural();
         }
+
+        if (imagenScanlines != null) imagenScanlines.gameObject.SetActive(mostrarScanlines);
+        if (imagenRuidoEstatico != null) imagenRuidoEstatico.gameObject.SetActive(activarRuidoEstatico);
 
         if (canvasCamara == null) canvasCamara = GetComponent<Canvas>();
         if (canvasCamara != null) canvasCamara.sortingOrder = 30;
@@ -202,6 +225,11 @@ public class RetroCameraOverlay : MonoBehaviour
         if (usarPostProcessingRetro)
         {
             AsegurarVolumePostProcessing();
+        }
+        else if (volumePostProcessing != null)
+        {
+            volumePostProcessing.enabled = false;
+            volumePostProcessing.weight = 0f;
         }
 
         // Si hay CinematicaGerente activo en la escena, la cámara corporal debe iniciar apagada hasta que el jugador la active
@@ -241,6 +269,7 @@ public class RetroCameraOverlay : MonoBehaviour
             recVisible = !recVisible;
             if (textoRec != null) textoRec.enabled = recVisible;
             if (iconoPuntoRec != null) iconoPuntoRec.enabled = recVisible;
+            if (iconoRecRaw != null) iconoRecRaw.enabled = recVisible;
         }
 
         // 3. Timecode avanzando (solo actualiza texto cuando cambia el frame a 30 FPS)
@@ -324,7 +353,7 @@ public class RetroCameraOverlay : MonoBehaviour
             {
                 if (audioSourceInterferencia.clip != sonidoGlitch) audioSourceInterferencia.clip = sonidoGlitch;
                 if (!audioSourceInterferencia.isPlaying) audioSourceInterferencia.Play();
-                audioSourceInterferencia.volume = Mathf.Lerp(0.06f, 0.72f, p);
+                audioSourceInterferencia.volume = Mathf.Lerp(0.06f, 0.72f, p) * ConfiguracionJuego.FactorEfectos;
                 audioSourceInterferencia.pitch = Mathf.Lerp(0.92f, 1.15f, p);
             }
             else if (audioSourceInterferencia.isPlaying)
@@ -346,8 +375,12 @@ public class RetroCameraOverlay : MonoBehaviour
                 temporizadorFrameRuido = 0f;
                 indiceTexturaRuido = (indiceTexturaRuido + 1) % texturasRuido.Length;
                 imagenRuidoEstatico.texture = texturasRuido[indiceTexturaRuido];
-                // Desfase aleatorio de UV para mayor sensación analógica
-                imagenRuidoEstatico.uvRect = new Rect(UnityEngine.Random.value, UnityEngine.Random.value, 1440f / 64f, 1080f / 64f);
+                // Desfase aleatorio de UV ajustado al tamaño real de la textura (512px DeadChannel o 64px procedural)
+                Texture texRuido = texturasRuido[indiceTexturaRuido];
+                float w = texRuido != null ? Mathf.Max(64f, texRuido.width) : 64f;
+                float h = texRuido != null ? Mathf.Max(64f, texRuido.height) : 64f;
+                float anchoVisor = modoWidescreen ? 1920f : 1440f;
+                imagenRuidoEstatico.uvRect = new Rect(UnityEngine.Random.value, UnityEngine.Random.value, anchoVisor / w, 1080f / h);
             }
         }
 
@@ -427,7 +460,7 @@ public class RetroCameraOverlay : MonoBehaviour
         if (audioSource != null)
         {
             AudioClip clip = camaraActiva ? sonidoEncender : sonidoApagar;
-            if (clip != null) audioSource.PlayOneShot(clip);
+            if (clip != null) audioSource.PlayOneShot(clip, ConfiguracionJuego.FactorEfectos);
         }
 
         if (transicionRutina != null) StopCoroutine(transicionRutina);
@@ -453,7 +486,7 @@ public class RetroCameraOverlay : MonoBehaviour
             float alfa = Mathf.Lerp(inicioAlfa, objetivoAlfa, t);
 
             if (canvasGroup != null) canvasGroup.alpha = alfa;
-            if (volumePostProcessing != null) volumePostProcessing.weight = alfa;
+            if (volumePostProcessing != null && usarPostProcessingRetro) volumePostProcessing.weight = alfa;
 
             if (aplicarZoomCamara && camaraPrincipal != null)
             {
@@ -484,7 +517,7 @@ public class RetroCameraOverlay : MonoBehaviour
         if (bandaIzquierda != null) bandaIzquierda.SetActive(activa && formatoCamara4x3 && !modoWidescreen);
         if (bandaDerecha != null) bandaDerecha.SetActive(activa && formatoCamara4x3 && !modoWidescreen);
 
-        if (volumePostProcessing != null)
+        if (volumePostProcessing != null && usarPostProcessingRetro)
         {
             volumePostProcessing.weight = activa ? 1f : 0f;
         }
@@ -512,6 +545,13 @@ public class RetroCameraOverlay : MonoBehaviour
         if (pct == ultimoPorcentajeBateria) return;
         ultimoPorcentajeBateria = pct;
 
+        if (iconoBateriaRaw != null && (texIconBateriaFull != null || texIconBateriaLow != null))
+        {
+            iconoBateriaRaw.texture = pct < 25 && texIconBateriaLow != null ? texIconBateriaLow : texIconBateriaFull;
+            textoBateria.text = $"BAT {pct}%";
+            return;
+        }
+
         string icono = "[■■■■]";
         if (pct < 20) icono = "[!   ]";
         else if (pct < 45) icono = "[■   ]";
@@ -519,6 +559,34 @@ public class RetroCameraOverlay : MonoBehaviour
         else if (pct < 90) icono = "[■■■ ]";
 
         textoBateria.text = $"{icono} {pct}%";
+    }
+
+    public void EstablecerSinSenal(bool activo)
+    {
+        if (rutinaSinSenal != null)
+        {
+            StopCoroutine(rutinaSinSenal);
+            rutinaSinSenal = null;
+        }
+        if (imagenSinSenal != null)
+        {
+            imagenSinSenal.gameObject.SetActive(activo);
+        }
+    }
+
+    public void MostrarSinSenal(float duracion = 0.55f)
+    {
+        if (imagenSinSenal == null) return;
+        if (rutinaSinSenal != null) StopCoroutine(rutinaSinSenal);
+        rutinaSinSenal = StartCoroutine(RutinaSinSenal(Mathf.Max(0.05f, duracion)));
+    }
+
+    private IEnumerator RutinaSinSenal(float duracion)
+    {
+        imagenSinSenal.gameObject.SetActive(true);
+        yield return new WaitForSecondsRealtime(duracion);
+        if (imagenSinSenal != null) imagenSinSenal.gameObject.SetActive(false);
+        rutinaSinSenal = null;
     }
 
     private Coroutine rutinaZoomFOV;
@@ -561,7 +629,7 @@ public class RetroCameraOverlay : MonoBehaviour
     {
         if (sonidoGlitch != null && audioSource != null)
         {
-            audioSource.PlayOneShot(sonidoGlitch);
+            audioSource.PlayOneShot(sonidoGlitch, ConfiguracionJuego.FactorEfectos);
         }
 
         ChromaticAberration aberracion = null;
@@ -608,6 +676,19 @@ public class RetroCameraOverlay : MonoBehaviour
     public void AsignarVolume(Volume vol)
     {
         volumePostProcessing = vol;
+    }
+
+    private void AplicarPreferenciasUsuario()
+    {
+        formatoCamara4x3 = ConfiguracionJuego.FormatoCamara4x3;
+        modoWidescreen = !formatoCamara4x3;
+
+        if (!ConfiguracionJuego.EfectosVHS)
+        {
+            mostrarScanlines = false;
+            activarRuidoEstatico = false;
+            usarPostProcessingRetro = false;
+        }
     }
 
     private void AsegurarPostProcessingCamara()
@@ -665,9 +746,18 @@ public class RetroCameraOverlay : MonoBehaviour
     /// </summary>
     public void NormalizarParametrosNitidos()
     {
-        if (opacidadRuido > 0.05f) opacidadRuido = 0.035f;
-        if (opacidadScanlines > 0.08f) opacidadScanlines = 0.04f;
-        if (opacidadTracking > 0.15f) opacidadTracking = 0.10f;
+        if (estiloDeadChannelUI)
+        {
+            if (opacidadRuido > 0.06f) opacidadRuido = 0.042f;
+            if (opacidadScanlines > 0.12f) opacidadScanlines = 0.065f;
+            if (opacidadTracking > 0.32f) opacidadTracking = 0.24f;
+        }
+        else
+        {
+            if (opacidadRuido > 0.05f) opacidadRuido = 0.035f;
+            if (opacidadScanlines > 0.08f) opacidadScanlines = 0.04f;
+            if (opacidadTracking > 0.15f) opacidadTracking = 0.10f;
+        }
         if (opacidadVinetaUI > 0.30f) opacidadVinetaUI = 0.22f;
         if (intensidadGrano > 0.30f) intensidadGrano = 0.18f;
         if (intensidadAberracion > 0.15f) intensidadAberracion = 0.08f;
@@ -784,14 +874,92 @@ public class RetroCameraOverlay : MonoBehaviour
         volumePostProcessing.weight = camaraActiva ? 1f : 0f;
     }
 
+    private void CargarAssetsDeadChannel()
+    {
+        if (!estiloDeadChannelUI) return;
+
+        texIconRec = Resources.Load<Texture2D>("DeadChannel_UI/icon_rec");
+        texIconPlay = Resources.Load<Texture2D>("DeadChannel_UI/icon_play");
+        texIconCamara = Resources.Load<Texture2D>("DeadChannel_UI/icon_camera");
+        texIconBateriaFull = Resources.Load<Texture2D>("DeadChannel_UI/icon_battery_full");
+        texIconBateriaLow = Resources.Load<Texture2D>("DeadChannel_UI/icon_battery_low");
+        texSinSenal = Resources.Load<Texture2D>("DeadChannel_UI/screen_no_signal_1920x1080");
+
+        if (texturaScanlines == null)
+        {
+            var scanAsset = Resources.Load<Texture2D>("DeadChannel_UI/texture_scanlines_512");
+            if (scanAsset != null)
+            {
+                AsegurarWrapRepeat(scanAsset);
+                texturaScanlines = scanAsset;
+                texturaScanlinesEsAsset = true;
+            }
+        }
+
+        if (texturaTracking == null)
+        {
+            var trackAsset = Resources.Load<Texture2D>("DeadChannel_UI/overlay_tracking_band_1920x64");
+            if (trackAsset != null)
+            {
+                AsegurarWrapRepeat(trackAsset);
+                texturaTracking = trackAsset;
+                texturaTrackingEsAsset = true;
+            }
+        }
+
+        if (texturasRuido == null || texturasRuido.Length == 0)
+        {
+            var r1 = Resources.Load<Texture2D>("DeadChannel_UI/texture_static_noise_1_512");
+            var r2 = Resources.Load<Texture2D>("DeadChannel_UI/texture_static_noise_2_512");
+            var r3 = Resources.Load<Texture2D>("DeadChannel_UI/texture_static_noise_3_512");
+            if (r1 != null && r2 != null && r3 != null)
+            {
+                AsegurarWrapRepeat(r1);
+                AsegurarWrapRepeat(r2);
+                AsegurarWrapRepeat(r3);
+                texturasRuido = new[] { r1, r2, r3 };
+                texturasRuidoSonAssets = true;
+            }
+        }
+    }
+
+    private static void AsegurarWrapRepeat(Texture2D tex)
+    {
+        if (tex == null || tex.wrapMode == TextureWrapMode.Repeat) return;
+#if UNITY_EDITOR
+        string path = UnityEditor.AssetDatabase.GetAssetPath(tex);
+        if (!string.IsNullOrEmpty(path))
+        {
+            var importer = UnityEditor.AssetImporter.GetAtPath(path) as UnityEditor.TextureImporter;
+            if (importer != null && importer.wrapMode != TextureWrapMode.Repeat)
+            {
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.SaveAndReimport();
+            }
+        }
+#endif
+        tex.wrapMode = TextureWrapMode.Repeat;
+    }
+
     private void AsegurarTexturasProcedurales()
     {
-        if (texturaScanlines == null) texturaScanlines = GenerarTexturaScanlines();
-        if (texturaVineta == null) texturaVineta = GenerarTexturaVineta();
-        if (texturaTracking == null) texturaTracking = GenerarTexturaTracking();
+        CargarAssetsDeadChannel();
 
-        if (texturasRuido == null || texturasRuido.Length != 4)
+        if (texturaScanlines == null)
         {
+            texturaScanlines = GenerarTexturaScanlines();
+            texturaScanlinesEsAsset = false;
+        }
+        if (texturaVineta == null) texturaVineta = GenerarTexturaVineta();
+        if (texturaTracking == null)
+        {
+            texturaTracking = GenerarTexturaTracking();
+            texturaTrackingEsAsset = false;
+        }
+
+        if (texturasRuido == null || texturasRuido.Length < 3)
+        {
+            texturasRuidoSonAssets = false;
             texturasRuido = new Texture2D[4];
             for (int i = 0; i < texturasRuido.Length; i++)
             {
@@ -919,9 +1087,7 @@ public class RetroCameraOverlay : MonoBehaviour
             else DestroyImmediate(child.gameObject);
         }
 
-        Font fuente = fuentePersonalizada != null 
-            ? fuentePersonalizada 
-            : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font fuente = ObtenerFuenteTerminal();
 
         // 2. Contenedor Maestro HUD (1920x1080)
         panelHUD = new GameObject("Panel_HUD");
@@ -975,7 +1141,7 @@ public class RetroCameraOverlay : MonoBehaviour
         imgTinte.color = tinteVisor;
         imgTinte.raycastTarget = false;
 
-        // 6. Scanlines CRT (Ligeras y nítidas)
+        // 6. Scanlines CRT (DeadChannel 512px o procedural)
         if (mostrarScanlines)
         {
             GameObject scanObj = new GameObject("Scanlines_CRT");
@@ -986,7 +1152,8 @@ public class RetroCameraOverlay : MonoBehaviour
             imagenScanlines = scanObj.AddComponent<RawImage>();
             imagenScanlines.texture = texturaScanlines;
             float anchoVisor = modoWidescreen ? 1920f : 1440f;
-            imagenScanlines.uvRect = new Rect(0, 0, anchoVisor / 4f, 1080f / 4f);
+            float tileScan = texturaScanlinesEsAsset ? 512f : 4f;
+            imagenScanlines.uvRect = new Rect(0, 0, anchoVisor / tileScan, 1080f / tileScan);
             imagenScanlines.color = new Color(1f, 1f, 1f, opacidadScanlines);
             imagenScanlines.raycastTarget = false;
         }
@@ -1001,12 +1168,15 @@ public class RetroCameraOverlay : MonoBehaviour
 
             imagenRuidoEstatico = ruidoObj.AddComponent<RawImage>();
             imagenRuidoEstatico.texture = texturasRuido[0];
-            imagenRuidoEstatico.uvRect = new Rect(0, 0, 1440f / 64f, 1080f / 64f);
+            float rw = texturasRuido[0] != null ? Mathf.Max(64f, texturasRuido[0].width) : 64f;
+            float rh = texturasRuido[0] != null ? Mathf.Max(64f, texturasRuido[0].height) : 64f;
+            float anchoVisor = modoWidescreen ? 1920f : 1440f;
+            imagenRuidoEstatico.uvRect = new Rect(0, 0, anchoVisor / rw, 1080f / rh);
             imagenRuidoEstatico.color = new Color(1f, 1f, 1f, opacidadRuido);
             imagenRuidoEstatico.raycastTarget = false;
         }
 
-        // 8. Barra de Tracking VHS (Línea de cinta analógica que sube)
+        // 8. Barra de Tracking VHS (DeadChannel 1920x64 o procedural)
         if (activarBarraTracking)
         {
             GameObject trackObj = new GameObject("Barra_Tracking_VHS");
@@ -1015,12 +1185,12 @@ public class RetroCameraOverlay : MonoBehaviour
             rectBarraTracking.anchorMin = new Vector2(0f, 0.5f);
             rectBarraTracking.anchorMax = new Vector2(1f, 0.5f);
             rectBarraTracking.pivot = new Vector2(0.5f, 0.5f);
-            rectBarraTracking.sizeDelta = new Vector2(0f, 50f);
+            rectBarraTracking.sizeDelta = new Vector2(0f, texturaTrackingEsAsset ? 64f : 50f);
             rectBarraTracking.anchoredPosition = new Vector2(0f, posTrackingY);
 
             imagenBarraTracking = trackObj.AddComponent<RawImage>();
             imagenBarraTracking.texture = texturaTracking;
-            imagenBarraTracking.uvRect = new Rect(0, 0, 6f, 1f);
+            imagenBarraTracking.uvRect = texturaTrackingEsAsset ? new Rect(0, 0, 1f, 1f) : new Rect(0, 0, 6f, 1f);
             imagenBarraTracking.color = new Color(1f, 1f, 1f, opacidadTracking);
             imagenBarraTracking.raycastTarget = false;
         }
@@ -1039,7 +1209,7 @@ public class RetroCameraOverlay : MonoBehaviour
             imagenVineta.raycastTarget = false;
         }
 
-        // 10. Esquinas de encuadre (Mucho más grandes y notorias: 90x90 con 5px de grosor)
+        // 10. Esquinas de encuadre discretas en los márgenes exteriores (sin invadir HUD ni textos)
         if (mostrarEsquinas)
         {
             objetoEsquinas = new GameObject("Esquinas_Encuadre");
@@ -1047,10 +1217,10 @@ public class RetroCameraOverlay : MonoBehaviour
             RectTransform rtEsq = objetoEsquinas.AddComponent<RectTransform>();
             EstirarRect(rtEsq);
 
-            CrearEsquina(objetoEsquinas.transform, "Esq_SuperiorIzquierda", new Vector2(0.04f, 0.94f), new Vector2(1, -1));
-            CrearEsquina(objetoEsquinas.transform, "Esq_SuperiorDerecha", new Vector2(0.96f, 0.94f), new Vector2(-1, -1));
-            CrearEsquina(objetoEsquinas.transform, "Esq_InferiorIzquierda", new Vector2(0.04f, 0.06f), new Vector2(1, 1));
-            CrearEsquina(objetoEsquinas.transform, "Esq_InferiorDerecha", new Vector2(0.96f, 0.06f), new Vector2(-1, 1));
+            CrearEsquina(objetoEsquinas.transform, "Esq_SuperiorIzquierda", new Vector2(0f, 1f), new Vector2(1f, -1f));
+            CrearEsquina(objetoEsquinas.transform, "Esq_SuperiorDerecha", new Vector2(1f, 1f), new Vector2(-1f, -1f));
+            CrearEsquina(objetoEsquinas.transform, "Esq_InferiorIzquierda", new Vector2(0f, 0f), new Vector2(1f, 1f));
+            CrearEsquina(objetoEsquinas.transform, "Esq_InferiorDerecha", new Vector2(1f, 0f), new Vector2(-1f, 1f));
         }
 
         // 11. Visor Central de Enfoque [ + ]
@@ -1077,45 +1247,85 @@ public class RetroCameraOverlay : MonoBehaviour
             CrearBarraColor(objetoVisor.transform, "Corchete_Der_H2", new Vector2(24, -12), new Vector2(8, 3), colVisor);
         }
 
-        // 12. TEXTOS OSD RETRO (Ubicados limpiamente para no colisionar con Cordura ni Tareas)
-        // A) REC y Modo de Cámara: Ubicado justo debajo del panel de Cordura en la izquierda
+        // 12. TEXTOS OSD RETRO CON ICONOS DEADCHANNEL_UI (Respetando posicionRec para Nivel 1 y Nivel 2)
+        Color tonoOSD = estiloDeadChannelUI ? new Color(0.925f, 0.922f, 0.886f, 1f) : colorTextos;
+
         GameObject contRec = new GameObject("Contenedor_REC");
         contRec.transform.SetParent(rectContenedor4x3, false);
         RectTransform rtContRec = contRec.AddComponent<RectTransform>();
         rtContRec.anchorMin = rtContRec.anchorMax = rtContRec.pivot = new Vector2(0f, 1f);
         rtContRec.anchoredPosition = posicionRec;
-        rtContRec.sizeDelta = new Vector2(300f, 65f);
+        rtContRec.sizeDelta = new Vector2(360f, 70f);
 
-        // Punto rojo REC (más estilizado)
-        GameObject puntoObj = new GameObject("Punto_Rojo_REC");
-        puntoObj.transform.SetParent(contRec.transform, false);
-        RectTransform rtPunto = puntoObj.AddComponent<RectTransform>();
-        rtPunto.anchorMin = rtPunto.anchorMax = rtPunto.pivot = new Vector2(0f, 1f);
-        rtPunto.anchoredPosition = new Vector2(0, -6);
-        rtPunto.sizeDelta = new Vector2(18, 18);
-        iconoPuntoRec = puntoObj.AddComponent<Image>();
-        iconoPuntoRec.color = colorRec;
-        iconoPuntoRec.raycastTarget = false;
+        // Icono REC (DeadChannel icon_rec o círculo fallback)
+        if (estiloDeadChannelUI && texIconRec != null)
+        {
+            iconoRecRaw = CrearIconoRaw(contRec.transform, "Icono_REC", texIconRec, new Vector2(0f, 1f), new Vector2(0f, -6f), new Vector2(22f, 22f));
+            iconoPuntoRec = null;
+        }
+        else
+        {
+            GameObject puntoObj = new GameObject("Punto_Rojo_REC");
+            puntoObj.transform.SetParent(contRec.transform, false);
+            RectTransform rtPunto = puntoObj.AddComponent<RectTransform>();
+            rtPunto.anchorMin = rtPunto.anchorMax = rtPunto.pivot = new Vector2(0f, 1f);
+            rtPunto.anchoredPosition = new Vector2(0, -6);
+            rtPunto.sizeDelta = new Vector2(18, 18);
+            iconoPuntoRec = puntoObj.AddComponent<Image>();
+            iconoPuntoRec.color = colorRec;
+            iconoPuntoRec.raycastTarget = false;
+        }
 
-        // Texto "REC" (Tamaño 38, Bold)
-        textoRec = CrearTexto(contRec.transform, "Texto_REC", "REC", fuente, 38, colorRec, TextAnchor.UpperLeft);
-        PosicionarRect(textoRec.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(26, 0), new Vector2(120, 45));
+        // Texto "REC" + Icono PLAY
+        textoRec = CrearTexto(contRec.transform, "Texto_REC", "REC", fuente, 36, tonoOSD, TextAnchor.UpperLeft);
+        PosicionarRect(textoRec.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, 0f), new Vector2(110f, 44f));
 
-        // Texto Modo Cinta "CAM-01  [BODYCAM]" (Tamaño 22)
-        textoModo = CrearTexto(contRec.transform, "Texto_Modo", "CAM-01  [BODYCAM]", fuente, 22, colorTextos, TextAnchor.UpperLeft);
-        PosicionarRect(textoModo.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(2, -40), new Vector2(280, 35));
+        if (estiloDeadChannelUI && texIconPlay != null)
+        {
+            iconoPlayRaw = CrearIconoRaw(contRec.transform, "Icono_PLAY", texIconPlay, new Vector2(0f, 1f), new Vector2(112f, -8f), new Vector2(18f, 18f));
+        }
 
-        // B) Inferior Izquierda: Fecha y hora (Tamaño 30, dentro del margen sin tapar subtítulos)
-        textoFecha = CrearTexto(rectContenedor4x3, "Texto_Fecha", fechaSimulada, fuente, 30, colorTextos, TextAnchor.LowerLeft);
-        PosicionarRect(textoFecha.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(45f, 35f), new Vector2(380, 45));
+        // Icono Cámara + Modo Cinta
+        float offsetModoX = 2f;
+        if (estiloDeadChannelUI && texIconCamara != null)
+        {
+            iconoCamaraRaw = CrearIconoRaw(contRec.transform, "Icono_Camara", texIconCamara, new Vector2(0f, 1f), new Vector2(0f, -43f), new Vector2(22f, 20f));
+            offsetModoX = 34f;
+        }
+        textoModo = CrearTexto(contRec.transform, "Texto_Modo", "CAM-01  [BODYCAM]", fuente, 21, tonoOSD, TextAnchor.UpperLeft);
+        PosicionarRect(textoModo.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(offsetModoX, -41f), new Vector2(300f, 32f));
 
-        // C) Inferior Derecha (Arriba del Timecode): Batería (Despeja la esquina superior derecha para las tareas)
-        textoBateria = CrearTexto(rectContenedor4x3, "Texto_Bateria", "[■■■ ] 88%", fuente, 28, colorTextos, TextAnchor.LowerRight);
-        PosicionarRect(textoBateria.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-45f, 75f), new Vector2(260, 40));
+        // B) Inferior Izquierda: Fecha y hora
+        textoFecha = CrearTexto(rectContenedor4x3, "Texto_Fecha", fechaSimulada, fuente, 28, tonoOSD, TextAnchor.LowerLeft);
+        PosicionarRect(textoFecha.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(45f, 35f), new Vector2(400f, 44f));
 
-        // D) Inferior Derecha: Timecode (Tamaño 32, Bold)
-        textoTimecode = CrearTexto(rectContenedor4x3, "Texto_Timecode", "00:00:00:00", fuente, 32, colorTextos, TextAnchor.LowerRight);
-        PosicionarRect(textoTimecode.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-45f, 35f), new Vector2(260, 45));
+        // C) Inferior Derecha (Arriba del Timecode): Icono Batería + Porcentaje
+        float offsetBatX = -45f;
+        if (estiloDeadChannelUI && texIconBateriaFull != null)
+        {
+            iconoBateriaRaw = CrearIconoRaw(rectContenedor4x3, "Icono_Bateria", texIconBateriaFull, new Vector2(1f, 0f), new Vector2(-45f, 80f), new Vector2(32f, 20f));
+            offsetBatX = -86f;
+        }
+        textoBateria = CrearTexto(rectContenedor4x3, "Texto_Bateria", iconoBateriaRaw != null ? "BAT 88%" : "[■■■ ] 88%", fuente, 26, tonoOSD, TextAnchor.LowerRight);
+        PosicionarRect(textoBateria.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(offsetBatX, 76f), new Vector2(220f, 38f));
+
+        // D) Inferior Derecha: Timecode
+        textoTimecode = CrearTexto(rectContenedor4x3, "Texto_Timecode", "00:00:00:00", fuente, 30, tonoOSD, TextAnchor.LowerRight);
+        PosicionarRect(textoTimecode.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-45f, 35f), new Vector2(280f, 44f));
+
+        // E) Pantalla completa "NO SIGNAL" (Oculta por defecto, lista para apagones/capturas)
+        if (estiloDeadChannelUI && texSinSenal != null)
+        {
+            GameObject sinSenalObj = new GameObject("Pantalla_Sin_Senal");
+            sinSenalObj.transform.SetParent(panelHUD.transform, false);
+            RectTransform rtSin = sinSenalObj.AddComponent<RectTransform>();
+            EstirarRect(rtSin);
+            imagenSinSenal = sinSenalObj.AddComponent<RawImage>();
+            imagenSinSenal.texture = texSinSenal;
+            imagenSinSenal.color = Color.white;
+            imagenSinSenal.raycastTarget = false;
+            sinSenalObj.SetActive(false);
+        }
     }
 
     /// <summary>
@@ -1135,15 +1345,34 @@ public class RetroCameraOverlay : MonoBehaviour
             var rt = contRec.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
             rt.anchoredPosition = posicionRec;
+
+            if (iconoCamaraRaw != null)
+            {
+                PosicionarRect(iconoCamaraRaw.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -43f), new Vector2(22f, 20f));
+            }
+            if (textoModo != null)
+            {
+                float xModo = iconoCamaraRaw != null ? 34f : 2f;
+                PosicionarRect(textoModo.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(xModo, -41f), new Vector2(300f, 32f));
+            }
+        }
+
+        if (objetoEsquinas != null)
+        {
+            Transform tEsquinas = objetoEsquinas.transform;
+            AjustarEsquina(tEsquinas.Find("Esq_SuperiorIzquierda"), new Vector2(0f, 1f), new Vector2(1f, -1f));
+            AjustarEsquina(tEsquinas.Find("Esq_SuperiorDerecha"), new Vector2(1f, 1f), new Vector2(-1f, -1f));
+            AjustarEsquina(tEsquinas.Find("Esq_InferiorIzquierda"), new Vector2(0f, 0f), new Vector2(1f, 1f));
+            AjustarEsquina(tEsquinas.Find("Esq_InferiorDerecha"), new Vector2(1f, 0f), new Vector2(-1f, 1f));
         }
 
         if (textoBateria != null)
         {
             var rt = textoBateria.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
-            rt.anchoredPosition = new Vector2(-45f, 75f);
+            rt.anchoredPosition = new Vector2(iconoBateriaRaw != null ? -86f : -45f, 76f);
             textoBateria.alignment = TextAnchor.LowerRight;
-            textoBateria.fontSize = 28;
+            textoBateria.fontSize = 26;
         }
 
         if (textoFecha != null)
@@ -1152,7 +1381,7 @@ public class RetroCameraOverlay : MonoBehaviour
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 0f);
             rt.anchoredPosition = new Vector2(45f, 35f);
             textoFecha.alignment = TextAnchor.LowerLeft;
-            textoFecha.fontSize = 30;
+            textoFecha.fontSize = 28;
         }
 
         if (textoTimecode != null)
@@ -1161,23 +1390,80 @@ public class RetroCameraOverlay : MonoBehaviour
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
             rt.anchoredPosition = new Vector2(-45f, 35f);
             textoTimecode.alignment = TextAnchor.LowerRight;
-            textoTimecode.fontSize = 32;
+            textoTimecode.fontSize = 30;
         }
+    }
+
+    private Font ObtenerFuenteTerminal()
+    {
+        if (fuentePersonalizada != null) return fuentePersonalizada;
+        if (estiloDeadChannelUI)
+        {
+            if (fuenteTerminalCache == null)
+            {
+                fuenteTerminalCache = Font.CreateDynamicFontFromOSFont(new[] { "Noto Sans Mono", "Consolas", "Lucida Console", "Courier New" }, 28);
+            }
+            if (fuenteTerminalCache != null) return fuenteTerminalCache;
+        }
+        return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+    }
+
+    private RawImage CrearIconoRaw(Transform padre, string nombre, Texture2D textura, Vector2 anclaje, Vector2 pos, Vector2 tamano)
+    {
+        GameObject go = new GameObject(nombre);
+        go.transform.SetParent(padre, false);
+        RectTransform rt = go.AddComponent<RectTransform>();
+        PosicionarRect(rt, anclaje, anclaje, anclaje, pos, tamano);
+        RawImage img = go.AddComponent<RawImage>();
+        img.texture = textura;
+        img.color = Color.white;
+        img.raycastTarget = false;
+        return img;
     }
 
     private void CrearEsquina(Transform padre, string nombre, Vector2 anclaje, Vector2 escala)
     {
         GameObject esqObj = new GameObject(nombre);
         esqObj.transform.SetParent(padre, false);
-        RectTransform rt = esqObj.AddComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = rt.pivot = anclaje;
-        rt.sizeDelta = new Vector2(90, 90);
+        esqObj.AddComponent<RectTransform>();
 
-        Color c = new Color(1f, 1f, 1f, 0.75f);
-        // Barra horizontal de 80px x 5px
-        CrearBarraColor(esqObj.transform, "H", new Vector2(40f * escala.x, 0), new Vector2(80, 5), c);
-        // Barra vertical de 5px x 80px
-        CrearBarraColor(esqObj.transform, "V", new Vector2(0, 40f * escala.y), new Vector2(5, 80), c);
+        CrearBarraColor(esqObj.transform, "H", Vector2.zero, Vector2.one, Color.white);
+        CrearBarraColor(esqObj.transform, "V", Vector2.zero, Vector2.one, Color.white);
+        AjustarEsquina(esqObj.transform, anclaje, escala);
+    }
+
+    private void AjustarEsquina(Transform esquina, Vector2 anclaje, Vector2 escala)
+    {
+        if (esquina == null) return;
+        if (esquina.TryGetComponent<RectTransform>(out var rt))
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = anclaje;
+            rt.anchoredPosition = new Vector2(12f * escala.x, 12f * escala.y);
+            rt.sizeDelta = Vector2.zero;
+        }
+
+        Color c = estiloDeadChannelUI ? new Color(0.925f, 0.922f, 0.886f, 0.65f) : new Color(1f, 1f, 1f, 0.60f);
+        Transform h = esquina.Find("H");
+        if (h != null)
+        {
+            if (h.TryGetComponent<RectTransform>(out var rtH))
+            {
+                rtH.anchoredPosition = new Vector2(9.5f * escala.x, 0f);
+                rtH.sizeDelta = new Vector2(22f, 3f);
+            }
+            if (h.TryGetComponent<Image>(out var imgH)) imgH.color = c;
+        }
+
+        Transform v = esquina.Find("V");
+        if (v != null)
+        {
+            if (v.TryGetComponent<RectTransform>(out var rtV))
+            {
+                rtV.anchoredPosition = new Vector2(0f, 9.5f * escala.y);
+                rtV.sizeDelta = new Vector2(3f, 22f);
+            }
+            if (v.TryGetComponent<Image>(out var imgV)) imgV.color = c;
+        }
     }
 
     private void CrearBarraColor(Transform padre, string nombre, Vector2 pos, Vector2 tamano, Color color)
@@ -1201,7 +1487,7 @@ public class RetroCameraOverlay : MonoBehaviour
     {
         GameObject txtObj = new GameObject(nombre);
         txtObj.transform.SetParent(padre, false);
-        RectTransform rt = txtObj.AddComponent<RectTransform>();
+        txtObj.AddComponent<RectTransform>();
 
         Text txt = txtObj.AddComponent<Text>();
         txt.text = contenido;
@@ -1214,14 +1500,31 @@ public class RetroCameraOverlay : MonoBehaviour
         txt.horizontalOverflow = HorizontalWrapMode.Overflow;
         txt.verticalOverflow = VerticalWrapMode.Overflow;
 
-        // Contorno / Borde negro grueso tipo OSD retro
-        Outline contorno = txtObj.AddComponent<Outline>();
-        contorno.effectColor = new Color(0f, 0f, 0f, 0.95f);
-        contorno.effectDistance = new Vector2(2.5f, -2.5f);
+        if (estiloDeadChannelUI)
+        {
+            // Aberración cromática VHS rojo/cyan + sombra oscura nítida estilo DeadChannel_UI
+            Shadow sombraRoja = txtObj.AddComponent<Shadow>();
+            sombraRoja.effectColor = new Color(1f, 0.165f, 0.165f, 0.52f);
+            sombraRoja.effectDistance = new Vector2(-2f, 0f);
 
-        Shadow sombra = txtObj.AddComponent<Shadow>();
-        sombra.effectColor = new Color(0f, 0f, 0f, 0.9f);
-        sombra.effectDistance = new Vector2(3f, -3f);
+            Shadow sombraCyan = txtObj.AddComponent<Shadow>();
+            sombraCyan.effectColor = new Color(0.165f, 1f, 1f, 0.42f);
+            sombraCyan.effectDistance = new Vector2(2f, 0f);
+
+            Shadow sombraNegra = txtObj.AddComponent<Shadow>();
+            sombraNegra.effectColor = new Color(0f, 0f, 0f, 0.90f);
+            sombraNegra.effectDistance = new Vector2(2f, -2f);
+        }
+        else
+        {
+            Outline contorno = txtObj.AddComponent<Outline>();
+            contorno.effectColor = new Color(0f, 0f, 0f, 0.95f);
+            contorno.effectDistance = new Vector2(2.5f, -2.5f);
+
+            Shadow sombra = txtObj.AddComponent<Shadow>();
+            sombra.effectColor = new Color(0f, 0f, 0f, 0.9f);
+            sombra.effectDistance = new Vector2(3f, -3f);
+        }
 
         return txt;
     }
@@ -1246,11 +1549,11 @@ public class RetroCameraOverlay : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (texturaScanlines != null) Destroy(texturaScanlines);
+        if (texturaScanlines != null && !texturaScanlinesEsAsset) Destroy(texturaScanlines);
         if (texturaVineta != null) Destroy(texturaVineta);
-        if (texturaTracking != null) Destroy(texturaTracking);
+        if (texturaTracking != null && !texturaTrackingEsAsset) Destroy(texturaTracking);
 
-        if (texturasRuido != null)
+        if (texturasRuido != null && !texturasRuidoSonAssets)
         {
             for (int i = 0; i < texturasRuido.Length; i++)
             {

@@ -47,7 +47,7 @@ namespace Mundo1
         private void Start()
         {
             AsegurarAudioListener();
-            IniciarLluvia(0.5f);
+            IniciarLluvia(0.68f);
         }
 
         private void AsegurarAudioListener()
@@ -110,7 +110,7 @@ namespace Mundo1
             audioSourceAmbiente.loop = true;
             audioSourceAmbiente.playOnAwake = false;
             audioSourceAmbiente.spatialBlend = 0f; // 2D universal
-            audioSourceAmbiente.volume = 0.5f;
+            audioSourceAmbiente.volume = 0.68f;
 
             if (audioSourceTruenos == null)
             {
@@ -130,7 +130,7 @@ namespace Mundo1
             if (audioSourceAmbiente != null && clipLluvia != null)
             {
                 audioSourceAmbiente.clip = clipLluvia;
-                audioSourceAmbiente.volume = volumen;
+                audioSourceAmbiente.volume = volumen * ConfiguracionJuego.FactorEfectos;
                 if (!audioSourceAmbiente.isPlaying) audioSourceAmbiente.Play();
             }
 
@@ -147,7 +147,7 @@ namespace Mundo1
         {
             if (audioSourceAmbiente != null)
             {
-                StartCoroutine(RutinaFadeVolumen(audioSourceAmbiente, volumen, Mathf.Max(0.1f, duracion)));
+                StartCoroutine(RutinaFadeVolumen(audioSourceAmbiente, volumen * ConfiguracionJuego.FactorEfectos, Mathf.Max(0.1f, duracion)));
             }
             if (particulasLluvia != null && !particulasLluvia.isPlaying)
             {
@@ -195,7 +195,7 @@ namespace Mundo1
 
                 if (clipElegido != null)
                 {
-                    audioSourceTruenos.PlayOneShot(clipElegido, 1f);
+                    audioSourceTruenos.PlayOneShot(clipElegido, 1f * ConfiguracionJuego.FactorEfectos);
                 }
             }
 

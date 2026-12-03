@@ -234,6 +234,14 @@ MonoBehaviour:
   primerEscenario: Assets/Scenes/SampleScene.unity
   titulo: Closing Time
   intensidadParpadeo: 0.12
+  musicaFondo: {fileID: 8300000, guid: 0b01abe5a4c251949b0cdb4f46b98deb, type: 3}
+  volumenMusica: 0.52
+  clipsTruenos:
+  - {fileID: 8300000, guid: 9e95691c5b9b9b8469761042da9c2bd6, type: 3}
+  - {fileID: 8300000, guid: 837868beba1c39642a4753c9bd199d0c, type: 3}
+  volumenTrueno: 0.85
+  intervaloMinRelampago: 6.5
+  intervaloMaxRelampago: 13.5
 --- !u!4 &1928806680
 Transform:
   m_ObjectHideFlags: 0

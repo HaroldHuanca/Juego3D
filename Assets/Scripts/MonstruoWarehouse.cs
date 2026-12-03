@@ -15,8 +15,8 @@ public class MonstruoWarehouse : MonoBehaviour
     public NavMeshData navegacion;
     public float radioDeteccion = 13f;
     public float radioAbandono = 19f;
-    public float velocidadCaminar = 1.5f;
-    public float velocidadPersecucion = 2.3f;
+    public float velocidadCaminar = 1.9f;
+    public float velocidadPersecucion = 3.35f;
 
     [Header("Detección Justa (Vista y Pasos)")]
     [Tooltip("Distancia a la que escucha al jugador si está esprintando aunque haya anaqueles de por medio")]
@@ -103,6 +103,8 @@ public class MonstruoWarehouse : MonoBehaviour
             if (zona == null || navegacion == null) { Debug.LogError("Falta configurar el almacén del monstruo.", this); enabled = false; return; }
             instancia = NavMesh.AddNavMeshData(navegacion);
             agente.enabled = true;
+            agente.acceleration = Mathf.Max(agente.acceleration, 14f);
+            agente.angularSpeed = Mathf.Max(agente.angularSpeed, 240f);
             hogar = transform.position;
             if (!NavMesh.SamplePosition(hogar, out var inicio, 4f, Filtro) || !Dentro(inicio.position, agente.radius))
             { Debug.LogError("El monstruo no tiene un punto inicial transitable dentro del almacén.", this); enabled = false; return; }
@@ -441,6 +443,11 @@ public class MonstruoWarehouse : MonoBehaviour
         tiempoUltimaDeteccion = -10f;
 
         yield return new WaitForSecondsRealtime(0.45f);
+
+        if (RetroCameraOverlay.Instance != null)
+        {
+            RetroCameraOverlay.Instance.MostrarSinSenal(0.45f);
+        }
 
         // 5. Aclarar vista y devolver control en la tienda
         yield return StartCoroutine(FundirOverlayOscuro(1f, 0f, 0.55f));
